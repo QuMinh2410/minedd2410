@@ -918,10 +918,125 @@ namespace Game.Server
                 case eReloadType.edictum:
                     result = WorldMgr.ReloadEdictum();
                     break;
+                case eReloadType.admin_player:
+                    result = HandleAdminPlayerSync(packet.ReadString());
+                    GSPacketIn reply = new GSPacketIn(11);
+                    reply.WriteInt((int)eReloadType);
+                    reply.WriteInt(GameServer.Instance.Configuration.ServerID);
+                    reply.WriteBoolean(result);
+                    SendTCP(reply);
+                    return;
             }
             packet.WriteInt(GameServer.Instance.Configuration.ServerID);
             packet.WriteBoolean(result);
             SendTCP(packet);
+        }
+
+        private static bool HandleAdminPlayerSync(string command)
+        {
+            try
+            {
+                if (string.IsNullOrEmpty(command))
+                {
+                    return false;
+                }
+                string[] parts = command.Split(':');
+                if (parts.Length < 2 || !int.TryParse(parts[1], out int userId))
+                {
+                    return false;
+                }
+                GamePlayer player = WorldMgr.GetPlayerById(userId);
+                if (player == null)
+                {
+                    return false;
+                }
+                string action = parts[0].ToLowerInvariant();
+                if (action == "save")
+                {
+                    return player.SaveIntoDatabase();
+                }
+                if (action == "stats")
+                {
+                    using (PlayerBussiness pb = new PlayerBussiness())
+                    {
+                        PlayerInfo fresh = pb.GetUserSingleByUserID(userId);
+                        if (fresh != null)
+                        {
+                            PlayerInfo cur = player.PlayerCharacter;
+                            cur.NickName = fresh.NickName;
+                            cur.Sex = fresh.Sex;
+                            cur.Grade = fresh.Grade;
+                            cur.GP = fresh.GP;
+                            cur.Money = fresh.Money;
+                            cur.MoneyLock = fresh.MoneyLock;
+                            cur.Gold = fresh.Gold;
+                            cur.GiftToken = fresh.GiftToken;
+                            cur.Offer = fresh.Offer;
+                            cur.myHonor = fresh.myHonor;
+                            cur.totemId = fresh.totemId;
+                            cur.evolutionGrade = fresh.evolutionGrade;
+                            cur.evolutionExp = fresh.evolutionExp;
+                            cur.necklaceExp = fresh.necklaceExp;
+                            cur.necklaceExpAdd = fresh.necklaceExpAdd;
+                            cur.Score = fresh.Score;
+                            cur.petScore = fresh.petScore;
+                            cur.damageScores = fresh.damageScores;
+                            cur.hardCurrency = fresh.hardCurrency;
+                            cur.Honor = fresh.Honor;
+                            cur.PasswordTwo = fresh.PasswordTwo;
+                            cur.PvePermission = fresh.PvePermission;
+                            cur.FightLabPermission = fresh.FightLabPermission;
+                            cur.typeVIP = fresh.typeVIP;
+                            cur.VIPLevel = fresh.VIPLevel;
+                            cur.VIPExp = fresh.VIPExp;
+                            cur.VIPExpireDay = fresh.VIPExpireDay;
+                            cur.Win = fresh.Win;
+                            cur.Total = fresh.Total;
+                            cur.Escape = fresh.Escape;
+                            cur.AchievementPoint = fresh.AchievementPoint;
+                            TexpInfo texp = pb.GetUserTexpInfoSingle(userId);
+                            if (texp != null)
+                            {
+                                texp.IsDirty = false;
+                                cur.Texp = texp;
+                            }
+                            cur.IsDirty = false;
+                        }
+                    }
+                    player.Rank.ReloadFromDatabase();
+                    player.PetBag.ReloadFromAdmin();
+                    player.Out.SendPlayerRefreshTotem(player.PlayerCharacter);
+                    player.Out.SendOpenVIP(player);
+                    player.EquipBag.UpdatePlayerProperties();
+                    player.UpdateProperties();
+                    player.SendMessage("Quản trị viên vừa cập nhật chỉ số nhân vật của bạn!");
+                    return true;
+                }
+                if (action == "items")
+                {
+                    player.EquipBag.ReloadFromDatabase();
+                    player.PropBag.ReloadFromDatabase();
+                    player.ConsortiaBag.ReloadFromDatabase();
+                    player.StoreBag.ReloadFromDatabase();
+                    player.EquipBag.UpdatePlayerProperties();
+                    player.UpdateProperties();
+                    player.SendMessage("Quản trị viên vừa cập nhật túi đồ / trang bị của bạn!");
+                    return true;
+                }
+                if (action == "pets")
+                {
+                    player.PetBag.ReloadFromAdmin();
+                    player.EquipBag.UpdatePlayerProperties();
+                    player.UpdateProperties();
+                    player.SendMessage("Quản trị viên vừa cập nhật thú cưng của bạn!");
+                    return true;
+                }
+            }
+            catch (Exception ex)
+            {
+                GameServer.log.Error("HandleAdminPlayerSync", ex);
+            }
+            return false;
         }
 
         protected void HandleRSAKey(GSPacketIn packet)

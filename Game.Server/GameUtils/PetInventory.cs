@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -77,6 +77,57 @@ namespace Game.Server.GameUtils
             m_activeList = new List<PetFormActiveListInfo>();
         }
 
+
+        public void ReloadFromAdmin()
+        {
+            if (!m_saveToDb)
+            {
+                return;
+            }
+            using (PlayerBussiness pb = new PlayerBussiness())
+            {
+                int id = m_player.PlayerCharacter.ID;
+                EatPetsInfo eat = pb.GetAllEatPetsByID(id);
+                if (eat != null)
+                {
+                    eat.IsDirty = false;
+                    lock (m_lock)
+                    {
+                        m_eatPets = eat;
+                    }
+                    m_player.Out.SendEatPetsInfo(m_eatPets);
+                }
+                UsersPetInfo[] petLists = pb.GetUserPetSingles(id, m_player.PlayerCharacter.VIPLevel);
+                Dictionary<int, UsersPetInfo> byPlace = new Dictionary<int, UsersPetInfo>();
+                foreach (UsersPetInfo p in petLists)
+                {
+                    if (p != null && p.Place >= 0 && p.Place < m_pets.Length)
+                    {
+                        p.PetEquips = DeserializePetEquip(p.eQPets);
+                        p.IsDirty = false;
+                        byPlace[p.Place] = p;
+                    }
+                }
+                List<int> changed = new List<int>();
+                lock (m_lock)
+                {
+                    m_removedList.Clear();
+                    for (int i = 0; i < m_pets.Length; i++)
+                    {
+                        byPlace.TryGetValue(i, out UsersPetInfo fresh);
+                        if (fresh != null || m_pets[i] != null)
+                        {
+                            m_pets[i] = fresh;
+                            changed.Add(i);
+                        }
+                    }
+                }
+                if (changed.Count > 0)
+                {
+                    m_player.Out.SendUpdateUserPet(this, changed.ToArray());
+                }
+            }
+        }
 
         public virtual void LoadFromDatabase()
         {

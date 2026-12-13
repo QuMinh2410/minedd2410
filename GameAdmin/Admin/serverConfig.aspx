@@ -1,4 +1,4 @@
-﻿<%@ Page Title="" Language="C#" MasterPageFile="~/Site.Master" AutoEventWireup="true" %>
+<%@ Page Title="" Language="C#" MasterPageFile="~/Site.Master" AutoEventWireup="true" %>
 <asp:Content ID="Content1" ContentPlaceHolderID="HeadContent" runat="server">
     <style type="text/css">
         .configTable { border-collapse: collapse; margin: 15px 0; width: 700px; }
@@ -41,6 +41,10 @@
         <tr>
             <td class="check"><input type="checkbox" id="SkipCheckCode" class="gameOption" disabled="disabled" /></td>
             <td><label for="SkipCheckCode">Không hiện mã xác nhận chống bot (chọn số) trong game</label><br /><span class="key">SkipCheckCode</span></td>
+        </tr>
+        <tr>
+            <td class="check"><input type="checkbox" id="BotMatchIgnoreAimTime" class="gameOption" disabled="disabled" /></td>
+            <td><label for="BotMatchIgnoreAimTime">Đấu với bot không cộng thời gian ngắm bắn vào delay lượt sau</label><br /><span class="key">BotMatchIgnoreAimTime</span></td>
         </tr>
     </table>
     <div id="configMsg"></div>

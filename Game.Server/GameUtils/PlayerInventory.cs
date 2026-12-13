@@ -75,6 +75,55 @@ namespace Game.Server.GameUtils
 			}
 		}
 
+		public void ReloadFromDatabase()
+		{
+			if (!this.m_saveToDb)
+			{
+				return;
+			}
+			using (PlayerBussiness pb = new PlayerBussiness())
+			{
+				ItemInfo[] freshItems = pb.GetUserBagByType(this.m_player.PlayerCharacter.ID, base.BagType);
+				Dictionary<int, ItemInfo> byPlace = new Dictionary<int, ItemInfo>();
+				foreach (ItemInfo it in freshItems)
+				{
+					if (it != null && it.Place >= 0 && it.Place < this.m_items.Length)
+					{
+						byPlace[it.Place] = it;
+					}
+				}
+				base.BeginChanges();
+				try
+				{
+					lock (this.m_lock)
+					{
+						this.m_removedList.Clear();
+						for (int i = 0; i < this.m_items.Length; i++)
+						{
+							byPlace.TryGetValue(i, out ItemInfo fresh);
+							if (fresh == null && this.m_items[i] != null)
+							{
+								this.m_items[i].BagType = -1;
+								this.m_items[i].Place = -1;
+								this.m_items[i] = null;
+								base.OnPlaceChanged(i);
+							}
+							else if (fresh != null)
+							{
+								fresh.IsDirty = false;
+								this.m_items[i] = fresh;
+								base.OnPlaceChanged(i);
+							}
+						}
+					}
+				}
+				finally
+				{
+					base.CommitChanges();
+				}
+			}
+		}
+
 		public bool IsWrongPlace(ItemInfo item)
 		{
 			return item != null && item.Template != null && ((item.Template.CategoryID == 7 && item.Place != 6) || (item.Template.CategoryID == 27 && item.Place != 6) || (item.Template.CategoryID == 17 && item.Place != 15) || (item.Template.CategoryID == 31 && item.Place != 15));

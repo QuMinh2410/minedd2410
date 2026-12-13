@@ -8,7 +8,7 @@ namespace GameAdmin.Web
     /// <summary>GameAdmin/adminClass.cs: item icon URLs and the search result table.</summary>
     public static class ItemHtml
     {
-        private const string NoIcon = "../Images/7road.png";
+        private const string NoIcon = "/Images/7road.png";
 
         /// <summary>Icon path under the resource site by CategoryID; {0} = Pic, {1} = "m"/"f".</summary>
         private static readonly Dictionary<int, string> IconPaths = new Dictionary<int, string>

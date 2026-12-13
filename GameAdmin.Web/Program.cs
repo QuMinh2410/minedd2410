@@ -102,7 +102,7 @@ namespace GameAdmin.Web
                 }
                 ClaimsIdentity identity = new ClaimsIdentity(new[] { new Claim(ClaimTypes.Name, "admin") }, CookieAuthenticationDefaults.AuthenticationScheme);
                 await context.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme, new ClaimsPrincipal(identity));
-                return Results.Redirect(IsLocalUrl(returnUrl) ? returnUrl : "/Admin/sendMail5Item.aspx");
+                return Results.Redirect(IsLocalUrl(returnUrl) ? returnUrl : "/");
             });
             app.MapGet("/logout", async (HttpContext context) =>
             {
@@ -110,9 +110,13 @@ namespace GameAdmin.Web
                 return Results.Redirect("/login");
             });
 
+            string modernIndex = Path.Combine(root, "Modern", "index.html");
+            app.MapGet("/", () => Results.Content(File.ReadAllText(modernIndex), "text/html; charset=utf-8"))
+                .RequireAuthorization();
+
             WebFormsLite renderer = new WebFormsLite(root);
             ItemPages pages = new ItemPages(root);
-            MapPage(app, renderer, new[] { "/", "/Default.aspx" }, "Default.aspx", (query, labels) => "");
+            MapPage(app, renderer, new[] { "/Default.aspx" }, "Default.aspx", (query, labels) => "");
             MapPage(app, renderer, new[] { "/Admin/sendMail5Item.aspx" }, "Admin/sendMail5Item.aspx", (query, labels) =>
             {
                 pages.SendMail5Item(labels);
@@ -126,13 +130,17 @@ namespace GameAdmin.Web
             app.MapPost("/Admin/mainRequest.ashx/{method}", CallPageMethod).RequireAuthorization();
             app.MapPost("/mainRequest.ashx/{method}", CallPageMethod).RequireAuthorization();
 
-            foreach (string folder in new[] { "Images", "Scripts", "Styles" })
+            foreach (string folder in new[] { "Images", "Scripts", "Styles", "Modern" })
             {
-                app.UseStaticFiles(new StaticFileOptions
+                string folderPath = Path.Combine(root, folder);
+                if (Directory.Exists(folderPath))
                 {
-                    FileProvider = new CaseInsensitiveFileProvider(Path.Combine(root, folder)),
-                    RequestPath = "/" + folder
-                });
+                    app.UseStaticFiles(new StaticFileOptions
+                    {
+                        FileProvider = new CaseInsensitiveFileProvider(folderPath),
+                        RequestPath = "/" + folder
+                    });
+                }
             }
 
             app.Lifetime.ApplicationStarted.Register(() => log.InfoFormat("GameAdmin listening on {0}", urls));
@@ -231,13 +239,20 @@ namespace GameAdmin.Web
 
         private static string LoginPage(string returnUrl, bool failed)
         {
-            return "<!DOCTYPE html><html><head><meta charset=\"utf-8\"><title>Tank Manager - Login</title>"
-                + "<link href=\"/Styles/Site.css\" rel=\"stylesheet\" type=\"text/css\" /></head><body>"
-                + "<div class=\"page\" style=\"padding:20px\"><h2>Tank Manager</h2>"
-                + (failed ? "<p style=\"color:#FF0000\">Sai mật khẩu.</p>" : "")
-                + "<form method=\"post\" action=\"/login\"><input type=\"hidden\" name=\"ReturnUrl\" value=\"" + WebUtility.HtmlEncode(returnUrl ?? "") + "\" />"
-                + "<label>Mật khẩu: <input type=\"password\" name=\"password\" autofocus /></label> <input type=\"submit\" value=\"Đăng nhập\" />"
-                + "</form></div></body></html>";
+            return "<!DOCTYPE html><html lang=\"vi\"><head><meta charset=\"utf-8\">"
+                + "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">"
+                + "<title>Gunny 4.1 Admin — Đăng nhập</title>"
+                + "<link href=\"/Modern/admin.css\" rel=\"stylesheet\" type=\"text/css\" /></head>"
+                + "<body class=\"login-body\"><main class=\"login-shell\">"
+                + "<div class=\"login-brand\"><img src=\"/Images/ga.png\" alt=\"Gunny\" class=\"login-logo\" />"
+                + "<div><h1>Gunny 4.1 Studio</h1><p>Bảng điều khiển quản trị máy chủ &amp; nhân vật</p></div></div>"
+                + (failed ? "<div class=\"alert alert-danger\">Mật khẩu quản trị không chính xác.</div>" : "")
+                + "<form method=\"post\" action=\"/login\" class=\"login-form\">"
+                + "<input type=\"hidden\" name=\"ReturnUrl\" value=\"" + WebUtility.HtmlEncode(returnUrl ?? "") + "\" />"
+                + "<label class=\"field-label\" for=\"adminPassword\">Mật khẩu quản trị (DDTANK_ADMIN_PASSWORD)</label>"
+                + "<input id=\"adminPassword\" class=\"input\" type=\"password\" name=\"password\" placeholder=\"Nhập mật khẩu...\" autofocus required />"
+                + "<button type=\"submit\" class=\"btn btn-primary login-submit\">Đăng nhập hệ thống</button>"
+                + "</form></main></body></html>";
         }
 
         private static string ResolvePath(string path)

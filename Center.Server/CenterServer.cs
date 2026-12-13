@@ -772,6 +772,14 @@ namespace Center.Server
         {
 			try
 			{
+				if (!string.IsNullOrEmpty(str) && str.StartsWith("player:", StringComparison.OrdinalIgnoreCase))
+				{
+					GSPacketIn playerPkg = new GSPacketIn(11);
+					playerPkg.WriteInt((int)eReloadType.admin_player);
+					playerPkg.WriteString(str.Substring(7));
+					SendToALL(playerPkg, null);
+					return true;
+				}
 				eReloadType type = (eReloadType)Enum.Parse(typeof(eReloadType), str, ignoreCase: true);
 				if (type == eReloadType.server)
 				{

@@ -32,5 +32,7 @@ namespace Bussiness.Protocol
         gameproperties = 70,
         // re-read the server notices (the Edictum_List table)
         edictum = 71,
+        // hot-sync an online player's stats, items, or pets edited in GameAdmin.Web
+        admin_player = 72,
     }
 }
