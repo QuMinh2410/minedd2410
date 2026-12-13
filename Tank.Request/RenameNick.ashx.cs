@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections;
 using System.Data;
 using System.Linq;
@@ -57,9 +57,8 @@ namespace Tank.Request
                         string nickname = strList[3];
                         string newNickname = strList[4];
 
-                        //if (PlayerManager.Login(name, pwd))
+                        if (PlayerManager.Login(name, pwd))
                         {
-
                             using (PlayerBussiness db = new PlayerBussiness())
                             {
                                 if (db.RenameNick(name, nickname, newNickname, ref message))

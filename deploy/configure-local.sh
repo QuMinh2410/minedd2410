@@ -16,6 +16,11 @@ if [ -z "${DDTANK_ADMIN_PASSWORD:-}" ]; then
   printf '\n# GameAdmin.Web login (http://127.0.0.1:8081)\nDDTANK_ADMIN_PASSWORD=%s\n' "$DDTANK_ADMIN_PASSWORD" >> .env
   echo "generated DDTANK_ADMIN_PASSWORD (saved in deploy/.env)"
 fi
+if [ -z "${DDTANK_INTERNAL_KEY:-}" ]; then
+  DDTANK_INTERNAL_KEY="$(head -c 24 /dev/urandom | base64 | tr '+/' '-_')"
+  printf '\n# Internal signing key for Tank.Request endpoints\nDDTANK_INTERNAL_KEY=%s\n' "$DDTANK_INTERNAL_KEY" >> .env
+  echo "generated DDTANK_INTERNAL_KEY (saved in deploy/.env)"
+fi
 HOST="${DDTANK_DB_HOST:-127.0.0.1}"
 DBPORT="${DDTANK_MARIADB_PORT:-3306}"
 O="${DDTANK_PORT_OFFSET:-0}"
@@ -24,6 +29,14 @@ CENTER_TCP=$((2009 + O)); CENTER_HTTP=$((2008 + O))
 xml() { printf '%s' "$1" | sed 's/&/\&amp;/g; s/"/\&quot;/g; s/</\&lt;/g'; }
 cs() { xml "Server=$HOST;Port=$DBPORT;Database=$1;User ID=ddtank;Password=\"$DDTANK_DB_PASSWORD\";Pooling=true;ConvertZeroDateTime=true"; }
 add() { echo "	<add key=\"$1\" value=\"$(xml "$2")\" />"; }
+web_keys() {
+  [ "$1" = Tank.Web ] || return 0
+  add LoginKey "${DDTANK_INTERNAL_KEY}-login"
+  add LoginKey_a "${DDTANK_INTERNAL_KEY}-login"
+  add ChargeKey "${DDTANK_INTERNAL_KEY}-charge"
+  add ChargeKey_a "${DDTANK_INTERNAL_KEY}-charge"
+  add SentRewardKey "${DDTANK_INTERNAL_KEY}-reward"
+}
 ports() { # port settings, only when they differ from the committed App.config values
   [ "$O" = 0 ] && return
   case "$1" in
@@ -50,6 +63,7 @@ for svc in Road.Service Center.Service Fighting.Service Tank.Web GameAdmin.Web; 
 $( [ -n "${DDTANK_RUFFLE_URL:-}" ] && add Web.RuffleUrl "$DDTANK_RUFFLE_URL" )
 $( [ -n "${DDTANK_RESOURCE_UPSTREAM:-}" ] && add Web.ResourceUpstream "$DDTANK_RESOURCE_UPSTREAM" )
 $( [ "$svc" = GameAdmin.Web ] && add Admin.Password "$DDTANK_ADMIN_PASSWORD" )
+$(web_keys "$svc")
 $(ports "$svc")
 </appSettings>
 XML

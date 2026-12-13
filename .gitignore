@@ -11,4 +11,5 @@ deploy/logs/
 resource/
 resource-cache/
 /resource-cache
+Tank.Flash/ruffle/
 __pycache__/

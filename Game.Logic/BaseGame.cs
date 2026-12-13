@@ -1,4 +1,4 @@
-﻿using Game.Base.Packets;
+using Game.Base.Packets;
 using Game.Logic.Actions;
 using Game.Logic.Phy.Maps;
 using Game.Logic.Phy.Object;
@@ -3244,7 +3244,7 @@ namespace Game.Logic
 
 		internal void SendLivingWalkTo(Living m_living, int p1, int p2, int p3, int p4, string m_action, int m_speed)
 		{
-			throw new NotImplementedException();
+			SendLivingMoveTo(m_living, p1, p2, p3, p4, m_action, m_speed);
 		}
 
 		public SimpleNpc[] GetNPCLivingWithID(int id)

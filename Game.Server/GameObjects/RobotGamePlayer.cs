@@ -603,27 +603,26 @@ namespace Game.Server.GameObjects
 
             public GSPacketIn SendAvatarCollect(PlayerAvatarCollection avtCollect)
             {
-                throw new NotImplementedException();
+                return null;
             }
 
             public void SendGuildMemberWeekOpenClose(UsersExtraInfo info)
             {
-                throw new NotImplementedException();
             }
 
             public GSPacketIn SendPlayerRefreshTotem(PlayerInfo player)
             {
-                throw new NotImplementedException();
+                return null;
             }
 
             public GSPacketIn SendUpdateUpCount(PlayerInfo player)
             {
-                throw new NotImplementedException();
+                return null;
             }
 
             public GSPacketIn SendNecklaceStrength(PlayerInfo player)
             {
-                throw new NotImplementedException();
+                return null;
             }
 
             private void Nothing()

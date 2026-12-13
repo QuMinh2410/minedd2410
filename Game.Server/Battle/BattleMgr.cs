@@ -27,14 +27,20 @@ namespace Game.Server.Battle
 						try
 						{
 							int serverId = int.Parse(item.Attribute("id").Value);
-							string value = item.Attribute("ip").Value;
-							int num = int.Parse(item.Attribute("port").Value);
-							string value2 = item.Attribute("key").Value;
-							string ip = value;
-							int port = num;
-							string loginKey = value2;
+							string ip = item.Attribute("ip").Value;
+							int port = int.Parse(item.Attribute("port").Value);
+							string loginKey = item.Attribute("key").Value;
+							string configIp = System.Configuration.ConfigurationManager.AppSettings["FightServerIp"];
+							if (!string.IsNullOrWhiteSpace(configIp))
+							{
+								ip = configIp.Trim();
+							}
+							if (int.TryParse(System.Configuration.ConfigurationManager.AppSettings["FightServerPort"], out int configPort) && configPort > 0)
+							{
+								port = configPort;
+							}
 							AddBattleServer(new BattleServer(serverId, ip, port, loginKey));
-							log.InfoFormat("Battle server {0}:{1} loaded...", value, num);
+							log.InfoFormat("Battle server {0}:{1} loaded...", ip, port);
 						}
 						catch (Exception exception)
 						{

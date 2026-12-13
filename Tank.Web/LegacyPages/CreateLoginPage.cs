@@ -23,6 +23,13 @@ namespace Tank.Web.LegacyPages
             int result = 1;
             try
             {
+                string loginIp = System.Configuration.ConfigurationManager.AppSettings["LoginIP"];
+                if (!csFunction.IsAllowedIP(context.Request.UserHostAddress, loginIp))
+                {
+                    log.WarnFormat("Rejected CreateLogin from unauthorized IP {0}", context.Request.UserHostAddress);
+                    context.Response.Write(3);
+                    return;
+                }
                 string content = HttpUtility.UrlDecode(context.Request["content"]);
                 string site = context.Request["site"] == null ? "" : HttpUtility.UrlDecode(context.Request["site"]).ToLower();
                 BaseInterface inter = BaseInterface.CreateInterface();
