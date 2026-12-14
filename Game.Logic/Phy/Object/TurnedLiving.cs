@@ -160,7 +160,8 @@ namespace Game.Logic.Phy.Object
 
         public int GetTurnDelay()
         {
-			return (int)(1600.0 - 1200.0 * Agility / (Agility + 1200.0) + Attack / 10.0);
+			double agi = Math.Max(0.0, Agility);
+			return (int)(1600.0 - 1200.0 * agi / (agi + 1200.0));
         }
 
         public void AddDander(int value)

@@ -724,14 +724,13 @@ public class Living : Physics
         double lucky = Lucky;
         if (lucky * 45.0 / (800.0 + lucky) + (double)PetEffects.CritRate >= (double)m_game.Random.Next(100))
         {
-            int num = target.ReduceCritFisrtGem + target.ReduceCritSecondGem + target.PetEffects.ReduceCritValue;
-            int num2 = (int)((0.5 + lucky * 0.00015) * (double)baseDamage);
-            num2 = num2 * (100 - num) / 100;
+            int num = Math.Clamp(target.ReduceCritFisrtGem + target.ReduceCritSecondGem + target.PetEffects.ReduceCritValue, 0, 100);
+            double critRaw = (0.5 + lucky * 0.00015) * (double)baseDamage * (100 - num) / 100.0;
             if (FightBuffers.ConsortionAddCritical > 0)
             {
-                num2 += FightBuffers.ConsortionAddCritical;
+                critRaw += FightBuffers.ConsortionAddCritical;
             }
-            return num2;
+            return (int)Math.Clamp(critRaw, 0.0, 2000000000.0);
         }
         return 0;
     }
@@ -1127,7 +1126,7 @@ public class Living : Physics
         {
             return 1;
         }
-        return (int)num6;
+        return (int)Math.Min(num6, 2000000000.0);
     }
 
     public int MakeDamage(Living target, bool them = false)
@@ -1157,7 +1156,7 @@ public class Living : Physics
         {
             return 1;
         }
-        return (int)num6;
+        return (int)Math.Min(num6, 2000000000.0);
     }
 
     public virtual void OnHeal(int blood)
