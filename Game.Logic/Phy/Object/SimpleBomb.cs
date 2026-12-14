@@ -543,7 +543,7 @@ namespace Game.Logic.Phy.Object
 				{
 					return 1;
 				}
-				return (int)damage;
+				return (int)Math.Min(damage, 2000000000.0);
 			}
 			return 0;
 		}
