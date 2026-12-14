@@ -432,7 +432,7 @@ namespace GameAdmin.Web
             using (MySqlCommand cmd = new MySqlCommand(@"
                 SELECT `ItemID`, `BagType`, `TemplateID`, `Place`, `Count`, `StrengthenLevel`,
                        `AttackCompose`, `DefendCompose`, `AgilityCompose`, `LuckCompose`,
-                       `IsBinds`, `ValidDate`, `isGold`, `goldValidDate`, `latentEnergyCurStr`
+                       `IsBinds`, `ValidDate`, `isGold`, `goldValidDate`, `goldBeginTime`, `latentEnergyCurStr`
                 FROM `Sys_Users_Goods`
                 WHERE `UserID` = @id AND `IsExist` = 1
                 ORDER BY `BagType` ASC, `Place` ASC", conn))
@@ -444,6 +444,9 @@ namespace GameAdmin.Web
                     int tplId = r.GetInt32("TemplateID");
                     int bagType = r.GetInt32("BagType");
                     int place = r.GetInt32("Place");
+                    int goldDays = r.GetInt32("goldValidDate");
+                    DateTime goldBegin = r["goldBeginTime"] is DateTime gdt ? gdt : DateTime.Now;
+                    bool isGoldActive = goldDays > 0 && goldBegin.AddDays(goldDays) > DateTime.Now;
                     ItemTemplateInfo tpl = ItemMgr.FindItemTemplate(tplId);
                     string slotLabel = bagType == 0 && place < 31
                         ? (EquipSlotNames.TryGetValue(place, out string sName) ? "Đang mặc: " + sName : "Đang mặc #" + place)
@@ -469,8 +472,8 @@ namespace GameAdmin.Web
                         LuckCompose = r.GetInt32("LuckCompose"),
                         IsBinds = Convert.ToBoolean(r["IsBinds"]),
                         ValidDate = r.GetInt32("ValidDate"),
-                        IsGold = Convert.ToBoolean(r["isGold"]),
-                        GoldValidDate = r.GetInt32("goldValidDate"),
+                        IsGold = isGoldActive,
+                        GoldValidDate = goldDays,
                         LatentEnergy = r["latentEnergyCurStr"]?.ToString() ?? "0,0,0,0",
                     });
                 }
@@ -850,6 +853,7 @@ namespace GameAdmin.Web
                         `IsBinds` = @bind, `ValidDate` = @valid,
                         `isGold` = @gold, `goldValidDate` = @gvalid, `goldBeginTime` = NOW()
                     WHERE `ItemID` = @itemId AND `UserID` = @uid AND `IsExist` = 1", conn);
+                int effectiveGoldDays = IsGold ? (GoldValidDate > 0 ? GoldValidDate : 3650) : 0;
                 cmd.Parameters.AddWithValue("@cnt", Math.Max(1, Count));
                 cmd.Parameters.AddWithValue("@str", Math.Clamp(StrengthenLevel, 0, 15));
                 cmd.Parameters.AddWithValue("@att", Math.Max(0, AttackCompose));
@@ -859,7 +863,7 @@ namespace GameAdmin.Web
                 cmd.Parameters.AddWithValue("@bind", IsBinds ? 1 : 0);
                 cmd.Parameters.AddWithValue("@valid", Math.Max(0, ValidDate));
                 cmd.Parameters.AddWithValue("@gold", IsGold ? 1 : 0);
-                cmd.Parameters.AddWithValue("@gvalid", Math.Max(0, GoldValidDate));
+                cmd.Parameters.AddWithValue("@gvalid", effectiveGoldDays);
                 cmd.Parameters.AddWithValue("@itemId", ItemID);
                 cmd.Parameters.AddWithValue("@uid", UserID);
                 if (cmd.ExecuteNonQuery() == 0)
@@ -923,8 +927,8 @@ namespace GameAdmin.Web
                             `LuckCompose` = CASE WHEN @canComp = 1 THEN @comp ELSE `LuckCompose` END,
                             `ValidDate` = CASE WHEN @perm = 1 THEN 0 ELSE `ValidDate` END,
                             `isGold` = CASE WHEN @gold = 1 AND @canStr = 1 THEN 1 ELSE `isGold` END,
-                            `goldValidDate` = CASE WHEN @gold = 1 AND @canStr = 1 THEN 0 ELSE `goldValidDate` END,
-                            `goldBeginTime` = NOW()
+                            `goldValidDate` = CASE WHEN @gold = 1 AND @canStr = 1 THEN 3650 ELSE `goldValidDate` END,
+                            `goldBeginTime` = CASE WHEN @gold = 1 AND @canStr = 1 THEN NOW() ELSE `goldBeginTime` END
                         WHERE `ItemID` = @itemId", conn, tx);
                     upd.Parameters.AddWithValue("@canStr", canStr ? 1 : 0);
                     upd.Parameters.AddWithValue("@canComp", canComp ? 1 : 0);

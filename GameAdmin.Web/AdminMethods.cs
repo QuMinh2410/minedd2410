@@ -535,9 +535,9 @@ namespace GameAdmin.Web
                     item.IsBinds = Convert.ToBoolean(f[8]);
                     if (f.Length >= 10 && Convert.ToBoolean(f[9]))
                     {
-                        item.isGold = true;
                         item.goldBeginTime = DateTime.Now;
-                        item.goldValidDate = 0;
+                        item.goldValidDate = 3650;
+                        item.GoldEquip = ItemMgr.FindGoldItemTemplate(item.TemplateID, true);
                     }
                     items.Add(item);
                 }
