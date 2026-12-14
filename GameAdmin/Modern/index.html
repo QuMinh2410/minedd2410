@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="Bảng điều khiển quản trị Gunny 4.1 — Quản lý nhân vật, chỉ số chiến đấu, túi đồ, thú cưng, gửi thư vật phẩm và cấu hình máy chủ." />
+  <title>Gunny 4.1 Studio — Bảng quản trị máy chủ</title>
+  <link rel="stylesheet" href="/Modern/admin.css" />
+</head>
+<body>
+  <div class="app-layout">
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar">
+      <div class="brand">
+        <img src="/Images/ga.png" alt="Gunny 4.1" />
+        <div>
+          <div class="brand-title">Gunny 4.1 Studio</div>
+          <div class="brand-sub">Quản trị máy chủ &amp; nhân vật</div>
+        </div>
+      </div>
+
+      <div class="nav-group-label">Quản lý chính</div>
+      <nav class="nav-list" aria-label="Điều hướng quản trị">
+        <button type="button" class="nav-btn active" data-view="characters" id="navCharacters">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          <span>Nhân vật &amp; Chỉ số</span>
+        </button>
+        <button type="button" class="nav-btn" data-view="mail" id="navMail">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+          <span>Gửi thư &amp; Kho đồ</span>
+        </button>
+        <button type="button" class="nav-btn" data-view="config" id="navConfig">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          <span>Cấu hình Gameplay</span>
+        </button>
+        <button type="button" class="nav-btn" data-view="ops" id="navOps">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+          <span>Thông báo &amp; Vận hành</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="center-pill" id="centerStatusPill">
+          <span class="dot" id="centerStatusDot"></span>
+          <span id="centerStatusText">Đang kiểm tra Center...</span>
+        </div>
+        <a class="nav-btn" href="/Admin/sendMail5Item.aspx">Giao diện cổ điển</a>
+        <a class="nav-btn" href="/logout">Đăng xuất</a>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <main class="main-area">
+      <!-- ================================================================
+           VIEW 1: CHARACTERS & STATS EDITOR
+           ================================================================ -->
+      <section class="view-pane active" id="view-characters">
+        <header class="page-header">
+          <div>
+            <h1>Quản lý Nhân vật &amp; Can thiệp Chỉ số</h1>
+            <p>Tìm kiếm nhân vật, chỉnh sửa trực tiếp chỉ số thực chiến, tu luyện, vật tổ, túi đồ, thú cưng và đồng bộ nóng khi đang Online.</p>
+          </div>
+          <div class="toolbar">
+            <button type="button" class="btn" id="btnRefreshDashboard">Làm mới dữ liệu</button>
+          </div>
+        </header>
+
+        <!-- Summary KPI Strip -->
+        <div class="kpi-strip">
+          <div class="kpi-card">
+            <div class="kpi-label">Đang Online</div>
+            <div class="kpi-value online" id="kpiOnline">0</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Tổng nhân vật</div>
+            <div class="kpi-value accent" id="kpiCharacters">0</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Tài khoản đăng ký</div>
+            <div class="kpi-value" id="kpiAccounts">0</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Đang khóa (Ban)</div>
+            <div class="kpi-value" id="kpiBanned">0</div>
+          </div>
+        </div>
+
+        <!-- Character List Panel -->
+        <div class="panel" id="charListPanel">
+          <div class="panel-head">
+            <div class="toolbar" style="flex:1; min-width:260px;">
+              <input type="search" class="input" id="playerSearchInput" placeholder="Tìm theo Tên nhân vật, Tài khoản hoặc UserID..." style="max-width:360px;" />
+              <div class="seg-group" id="playerFilterGroup">
+                <button type="button" class="seg-btn active" data-filter="all">Tất cả</button>
+                <button type="button" class="seg-btn" data-filter="online">Online</button>
+                <button type="button" class="seg-btn" data-filter="vip">VIP</button>
+                <button type="button" class="seg-btn" data-filter="banned">Đang khóa</button>
+              </div>
+              <button type="button" class="btn btn-primary" id="btnSearchPlayers">Tìm kiếm</button>
+            </div>
+            <div id="playerCountInfo" style="color:var(--text-secondary); font-size:12.5px;"></div>
+          </div>
+
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Nhân vật / Tài khoản</th>
+                  <th>Trạng thái</th>
+                  <th class="num-right">Cấp</th>
+                  <th class="num-right">Lực chiến</th>
+                  <th class="num-right">Công / Thủ / Nhanh / May</th>
+                  <th class="num-right">Xu</th>
+                  <th class="num-right">Vàng / Lễ kim</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody id="playersTableBody">
+                <tr><td colspan="9" class="empty-state">Đang tải danh sách nhân vật...</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="toolbar" style="justify-content:space-between; margin-top:14px;">
+            <button type="button" class="btn btn-sm" id="btnPrevPlayers">Trang trước</button>
+            <span id="playersPageLabel" style="font-size:12.5px; color:var(--text-secondary);">Trang 1</span>
+            <button type="button" class="btn btn-sm" id="btnNextPlayers">Trang sau</button>
+          </div>
+        </div>
+
+        <!-- Character Detail Inspector (shown when a character is selected) -->
+        <div id="charEditorSection" style="display:none;">
+          <div class="toolbar" style="margin-bottom:12px; justify-content:space-between;">
+            <button type="button" class="btn" id="btnBackToList">&larr; Quay lại danh sách nhân vật</button>
+            <div class="toolbar">
+              <button type="button" class="btn" id="btnReloadCharDetail">Tải lại hồ sơ</button>
+              <button type="button" class="btn btn-success" id="btnMailThisChar">Gửi thư &amp; Đồ cho NV này</button>
+              <button type="button" class="btn" id="btnResetLoginPass">Đổi MK đăng nhập</button>
+              <button type="button" class="btn btn-danger" id="btnKickChar">Kick khỏi game</button>
+              <button type="button" class="btn btn-danger" id="btnToggleBanChar">Khóa tài khoản</button>
+            </div>
+          </div>
+
+          <!-- Hero Identity + Live Total Stats -->
+          <div class="char-hero">
+            <div class="char-identity">
+              <h2>
+                <span id="edHeroNick">—</span>
+                <span id="edHeroStatusBadge" class="badge badge-offline">Offline</span>
+                <span id="edHeroVipBadge" class="badge badge-gold" style="display:none;">VIP</span>
+              </h2>
+              <div class="char-meta">
+                <span>ID: <strong id="edHeroId">0</strong></span>
+                <span>Tài khoản: <strong id="edHeroUser">—</strong></span>
+                <span>Đăng nhập cuối: <strong id="edHeroLastDate">—</strong></span>
+                <span>MK rương cấp 2: <strong id="edHeroPass2">—</strong></span>
+              </div>
+            </div>
+            <div class="live-stat-pills">
+              <div class="stat-pill power"><span>Lực chiến</span><strong id="edPillPower">0</strong></div>
+              <div class="stat-pill"><span>Tấn công</span><strong id="edPillAtt">0</strong></div>
+              <div class="stat-pill"><span>Phòng thủ</span><strong id="edPillDef">0</strong></div>
+              <div class="stat-pill"><span>Nhanh nhẹn</span><strong id="edPillAgi">0</strong></div>
+              <div class="stat-pill"><span>May mắn</span><strong id="edPillLuk">0</strong></div>
+              <div class="stat-pill"><span>Máu (HP)</span><strong id="edPillHp">0</strong></div>
+            </div>
+          </div>
+
+          <!-- 1-Click Quick Presets -->
+          <div class="preset-bar">
+            <span class="preset-label">Can thiệp nhanh 1-Click:</span>
+            <button type="button" class="btn btn-sm" data-preset="max_level">Lên Cấp 60 Max</button>
+            <button type="button" class="btn btn-sm" data-preset="max_texp">Max Tu Luyện 70</button>
+            <button type="button" class="btn btn-sm" data-preset="max_totem">Max Vật Tổ 5 Sao</button>
+            <button type="button" class="btn btn-sm" data-preset="max_pet_evo">Max Tiến Hóa &amp; Manh Hóa</button>
+            <button type="button" class="btn btn-sm" data-preset="max_vip">Kích hoạt VIP 12</button>
+            <button type="button" class="btn btn-sm" data-preset="rich_pack">+9.99M Tài Phú</button>
+            <button type="button" class="btn btn-sm" data-preset="unlock_pve">Mở Full Ải PVE</button>
+            <button type="button" class="btn btn-sm" data-preset="clear_pass2">Xóa MK Rương Cấp 2</button>
+          </div>
+
+          <!-- Sub-navigation Tabs -->
+          <div class="subtabs" id="charSubtabs">
+            <button type="button" class="subtab-btn active" data-subtab="stats">Chỉ số &amp; Sức mạnh</button>
+            <button type="button" class="subtab-btn" data-subtab="basic">Cơ bản, Tiền tệ &amp; VIP</button>
+            <button type="button" class="subtab-btn" data-subtab="items">Trang bị &amp; Túi đồ (<span id="edItemCount">0</span>)</button>
+            <button type="button" class="subtab-btn" data-subtab="pets">Thú cưng (<span id="edPetCount">0</span>)</button>
+          </div>
+
+          <!-- SUBTAB 1: STATS & POWER -->
+          <div class="subtab-pane active" id="subtab-stats">
+            <div class="panel">
+              <div class="panel-head">
+                <div>
+                  <h3 class="panel-title">Buff Chỉ Số Admin Trực Tiếp (Vĩnh viễn)</h3>
+                  <p class="panel-desc">Trong Gunny, chỉ số nhân vật được tính tự động từ Trang bị + Tu luyện + Vật tổ + Pet. Phần Buff dưới đây cộng (hoặc trừ) trực tiếp vào gốc nhân vật, không bao giờ mất khi thay đồ và tăng thẳng Lực chiến thực chiến.</p>
+                </div>
+                <div class="toolbar">
+                  <button type="button" class="btn btn-sm" data-buff-add="500">+500 Tất cả</button>
+                  <button type="button" class="btn btn-sm" data-buff-add="2000">+2,000 Tất cả</button>
+                  <button type="button" class="btn btn-sm" data-buff-add="10000">+10,000 Tất cả</button>
+                  <button type="button" class="btn btn-sm btn-danger" id="btnZeroCustomBuff">Đặt về 0</button>
+                </div>
+              </div>
+              <div class="fields-grid">
+                <div>
+                  <label class="field-label" for="edBonusAtt">+ Tấn công (Attack)</label>
+                  <input type="number" class="input input-num" id="edBonusAtt" value="0" />
+                </div>
+                <div>
+                  <label class="field-label" for="edBonusDef">+ Phòng thủ (Defence)</label>
+                  <input type="number" class="input input-num" id="edBonusDef" value="0" />
+                </div>
+                <div>
+                  <label class="field-label" for="edBonusAgi">+ Nhanh nhẹn (Agility)</label>
+                  <input type="number" class="input input-num" id="edBonusAgi" value="0" />
+                </div>
+                <div>
+                  <label class="field-label" for="edBonusLuk">+ May mắn (Luck)</label>
+                  <input type="number" class="input input-num" id="edBonusLuk" value="0" />
+                </div>
+                <div>
+                  <label class="field-label" for="edBonusHp">+ Máu (HP)</label>
+                  <input type="number" class="input input-num" id="edBonusHp" value="0" />
+                </div>
+                <div>
+                  <label class="field-label" for="edBonusGuard">+ Hộ giáp (Guard)</label>
+                  <input type="number" class="input input-num" id="edBonusGuard" value="0" />
+                </div>
+              </div>
+            </div>
+
+            <div class="form-grid-2">
+              <div class="panel">
+                <div class="panel-head">
+                  <div>
+                    <h3 class="panel-title">Hệ thống Tu Luyện (Texp)</h3>
+                    <p class="panel-desc">Tối đa cấp 70 ứng với <strong>1,280,555 EXP</strong> (+970 Công/Thủ/Nhanh/May, +2,900 Máu).</p>
+                  </div>
+                  <button type="button" class="btn btn-sm" id="btnFillMaxTexp">Điền Max 70</button>
+                </div>
+                <div class="fields-grid">
+                  <div>
+                    <label class="field-label" for="edTexpAtt">EXP Tu luyện Công</label>
+                    <input type="number" class="input input-num" id="edTexpAtt" min="0" />
+                  </div>
+                  <div>
+                    <label class="field-label" for="edTexpDef">EXP Tu luyện Thủ</label>
+                    <input type="number" class="input input-num" id="edTexpDef" min="0" />
+                  </div>
+                  <div>
+                    <label class="field-label" for="edTexpSpd">EXP Tu luyện Nhanh</label>
+                    <input type="number" class="input input-num" id="edTexpSpd" min="0" />
+                  </div>
+                  <div>
+                    <label class="field-label" for="edTexpLuk">EXP Tu luyện May</label>
+                    <input type="number" class="input input-num" id="edTexpLuk" min="0" />
+                  </div>
+                  <div>
+                    <label class="field-label" for="edTexpHp">EXP Tu luyện Máu</label>
+                    <input type="number" class="input input-num" id="edTexpHp" min="0" />
+                  </div>
+                  <div>
+                    <label class="field-label" for="edTexpCount">Số lượt đã dùng hôm nay</label>
+                    <input type="number" class="input input-num" id="edTexpCount" min="0" />
+                  </div>
+                </div>
+              </div>
+
+              <div class="panel">
+                <div class="panel-head">
+                  <div>
+                    <h3 class="panel-title">Vật Tổ, Dây Chuyền &amp; Manh Hóa</h3>
+                    <p class="panel-desc">Vật tổ từ 0 đến 350 điểm (5 tầng x 70 điểm); Tiến hóa Pet tối đa 70; Manh hóa tối đa 50.</p>
+                  </div>
+                  <button type="button" class="btn btn-sm" id="btnFillMaxTotemMoe">Điền Max</button>
+                </div>
+                <div class="fields-grid">
+                  <div>
+                    <label class="field-label" for="edTotemStep">Điểm Vật Tổ (0 – 350)</label>
+                    <input type="number" class="input input-num" id="edTotemStep" min="0" max="350" />
+                    <div class="field-hint" id="edTotemHint">Chưa mở</div>
+                  </div>
+                  <div>
+                    <label class="field-label" for="edEvoGrade">Cấp Tiến hóa Pet (0 – 70)</label>
+                    <input type="number" class="input input-num" id="edEvoGrade" min="0" max="70" />
+                  </div>
+                  <div>
+                    <label class="field-label" for="edNecklaceExp">EXP Cường hóa Dây chuyền</label>
+                    <input type="number" class="input input-num" id="edNecklaceExp" min="0" />
+                  </div>
+                  <div>
+                    <label class="field-label" for="edMoeWeapon">Manh hóa Vũ khí (0 – 50)</label>
+                    <input type="number" class="input input-num" id="edMoeWeapon" min="0" max="50" />
+                  </div>
+                  <div>
+                    <label class="field-label" for="edMoeHat">Manh hóa Nón (0 – 50)</label>
+                    <input type="number" class="input input-num" id="edMoeHat" min="0" max="50" />
+                  </div>
+                  <div>
+                    <label class="field-label" for="edMoeClothes">Manh hóa Áo (0 – 50)</label>
+                    <input type="number" class="input input-num" id="edMoeClothes" min="0" max="50" />
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="sticky-save-bar">
+              <span style="color:var(--text-secondary); font-size:13px;">Lưu mọi thay đổi ở tab Chỉ số &amp; Cơ bản (đồng bộ trực tiếp nếu nhân vật đang Online).</span>
+              <button type="button" class="btn btn-primary" id="btnSaveStats1">Lưu &amp; Đồng bộ Nhân vật</button>
+            </div>
+          </div>
+
+          <!-- SUBTAB 2: BASIC, CURRENCY & VIP -->
+          <div class="subtab-pane" id="subtab-basic">
+            <div class="form-grid-2">
+              <div class="panel">
+                <h3 class="panel-title" style="margin-bottom:14px;">Thông tin Nhân vật &amp; Cấp độ</h3>
+                <div class="fields-grid-3">
+                  <div>
+                    <label class="field-label" for="edNickName">Tên nhân vật (NickName)</label>
+                    <input type="text" class="input" id="edNickName" maxlength="50" />
+                  </div>
+                  <div>
+                    <label class="field-label" for="edSex">Giới tính</label>
+                    <select class="select" id="edSex">
+                      <option value="true">Nam</option>
+                      <option value="false">Nữ</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="field-label" for="edHonor">Danh hiệu hiển thị (Honor)</label>
+                    <input type="text" class="input" id="edHonor" maxlength="50" />
+                  </div>
+                  <div>
+                    <label class="field-label" for="edGrade">Cấp độ (1 – 60)</label>
+                    <input type="number" class="input input-num" id="edGrade" min="1" max="60" />
+                    <label class="check-inline" style="margin-top:6px;">
+                      <input type="checkbox" id="edAutoSyncGp" checked /> Tự đặt EXP chuẩn theo cấp
+                    </label>
+                  </div>
+                  <div>
+                    <label class="field-label" for="edGp">Kinh nghiệm (GP)</label>
+                    <input type="number" class="input input-num" id="edGp" min="0" />
+                  </div>
+                  <div>
+                    <label class="field-label" for="edWin">Số trận Thắng</label>
+                    <input type="number" class="input input-num" id="edWin" min="0" />
+                  </div>
+                  <div>
+                    <label class="field-label" for="edTotal">Tổng số trận</label>
+                    <input type="number" class="input input-num" id="edTotal" min="0" />
+                  </div>
+                  <div>
+                    <label class="field-label" for="edEscape">Số trận Thoát</label>
+                    <input type="number" class="input input-num" id="edEscape" min="0" />
+                  </div>
+                </div>
+              </div>
+
+              <div class="panel">
+                <h3 class="panel-title" style="margin-bottom:14px;">VIP</h3>
+                <div class="fields-grid">
+                  <div>
+                    <label class="field-label" for="edVipLevel">Cấp VIP (0 – 12)</label>
+                    <input type="number" class="input input-num" id="edVipLevel" min="0" max="12" />
+                  </div>
+                  <div>
+                    <label class="field-label" for="edVipType">Loại VIP (0: Tắt, 1–2: Mở)</label>
+                    <select class="select" id="edVipType">
+                      <option value="0">0 — Chưa mở VIP</option>
+                      <option value="1">1 — VIP Thường</option>
+                      <option value="2">2 — VIP Năm / Cao cấp</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="field-label" for="edVipExp">Điểm VIP (VIPExp)</label>
+                    <input type="number" class="input input-num" id="edVipExp" min="0" />
+                  </div>
+                  <div>
+                    <label class="field-label" for="edVipExpire">Ngày hết hạn VIP</label>
+                    <input type="date" class="input" id="edVipExpire" />
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="panel">
+              <h3 class="panel-title" style="margin-bottom:14px;">Tiền tệ &amp; Tài nguyên</h3>
+              <div class="fields-grid-3">
+                <div>
+                  <label class="field-label" for="edMoney">Xu (Money)</label>
+                  <input type="number" class="input input-num" id="edMoney" min="0" />
+                </div>
+                <div>
+                  <label class="field-label" for="edMoneyLock">Xu khóa (MoneyLock)</label>
+                  <input type="number" class="input input-num" id="edMoneyLock" min="0" />
+                </div>
+                <div>
+                  <label class="field-label" for="edGold">Vàng (Gold)</label>
+                  <input type="number" class="input input-num" id="edGold" min="0" />
+                </div>
+                <div>
+                  <label class="field-label" for="edGiftToken">Lễ kim (GiftToken)</label>
+                  <input type="number" class="input input-num" id="edGiftToken" min="0" />
+                </div>
+                <div>
+                  <label class="field-label" for="edMyHonor">Tinh hoa vinh dự (Nâng Vật tổ)</label>
+                  <input type="number" class="input input-num" id="edMyHonor" min="0" />
+                </div>
+                <div>
+                  <label class="field-label" for="edOffer">Công trạng (Offer)</label>
+                  <input type="number" class="input input-num" id="edOffer" min="0" />
+                </div>
+                <div>
+                  <label class="field-label" for="edScore">Điểm tích lũy (Score)</label>
+                  <input type="number" class="input input-num" id="edScore" min="0" />
+                </div>
+                <div>
+                  <label class="field-label" for="edPetScore">Điểm Thú cưng (PetScore)</label>
+                  <input type="number" class="input input-num" id="edPetScore" min="0" />
+                </div>
+                <div>
+                  <label class="field-label" for="edDamageScores">Điểm Boss (DamageScores)</label>
+                  <input type="number" class="input input-num" id="edDamageScores" min="0" />
+                </div>
+                <div>
+                  <label class="field-label" for="edHardCurrency">Tiền Mê cung (HardCurrency)</label>
+                  <input type="number" class="input input-num" id="edHardCurrency" min="0" />
+                </div>
+                <div>
+                  <label class="field-label" for="edAchievement">Điểm Thành tựu</label>
+                  <input type="number" class="input input-num" id="edAchievement" min="0" />
+                </div>
+              </div>
+            </div>
+
+            <div class="sticky-save-bar">
+              <span style="color:var(--text-secondary); font-size:13px;">Lưu thông tin cơ bản, tiền tệ, VIP &amp; chỉ số nhân vật.</span>
+              <button type="button" class="btn btn-primary" id="btnSaveStats2">Lưu &amp; Đồng bộ Nhân vật</button>
+            </div>
+          </div>
+
+          <!-- SUBTAB 3: ITEMS & INVENTORY -->
+          <div class="subtab-pane" id="subtab-items">
+            <div class="panel">
+              <div class="panel-head">
+                <div class="seg-group" id="bagFilterGroup">
+                  <button type="button" class="seg-btn active" data-bag="equipped">Đang mặc trên người</button>
+                  <button type="button" class="seg-btn" data-bag="0">Túi Trang bị</button>
+                  <button type="button" class="seg-btn" data-bag="1">Túi Đạo cụ</button>
+                  <button type="button" class="seg-btn" data-bag="other">Két sắt / Khác</button>
+                </div>
+                <div class="toolbar">
+                  <label class="field-label" style="margin:0;">Hợp thành:</label>
+                  <input type="number" class="input input-num" id="bulkComposeVal" value="50" min="0" style="width:95px;" />
+                  <button type="button" class="btn btn-primary btn-sm" id="btnMaxAllEquipped">Max +15, Hợp thành &amp; Dát vàng đồ đang mặc</button>
+                </div>
+              </div>
+              <p class="panel-desc" style="margin-bottom:14px;">Bấm vào bất kỳ vật phẩm nào để chỉnh Cường hóa (+0..+15), Hợp thành (cho phép vượt mốc 50, ví dụ 999 / 9999), Dát vàng, Vĩnh viễn hoặc Xóa đồ.</p>
+              <div class="item-grid" id="charItemsGrid"></div>
+            </div>
+          </div>
+
+          <!-- SUBTAB 4: PETS -->
+          <div class="subtab-pane" id="subtab-pets">
+            <div id="charPetsContainer"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================
+           VIEW 2: SEND MAIL & ITEM CATALOG
+           ================================================================ -->
+      <section class="view-pane" id="view-mail">
+        <header class="page-header">
+          <div>
+            <h1>Gửi Thư, Tiền Tệ &amp; Kho Vật Phẩm</h1>
+            <p>Tìm kiếm vật phẩm tức thì theo tên tiếng Việt hoặc TemplateID, tùy chỉnh chỉ số hợp thành không giới hạn và gửi thẳng vào hộp thư người chơi đang Online.</p>
+          </div>
+        </header>
+
+        <div class="mail-split">
+          <!-- Mail Composer -->
+          <div class="panel">
+            <h3 class="panel-title" style="margin-bottom:14px;">Soạn thư gửi người chơi</h3>
+            <div style="display:flex; flex-direction:column; gap:12px;">
+              <div>
+                <label class="field-label" for="mailReceiver">Người nhận (Tên nhân vật, Tài khoản hoặc UserID)</label>
+                <input type="text" class="input" id="mailReceiver" placeholder="Nhập NickName, UserName hoặc ID..." />
+              </div>
+              <div class="fields-grid">
+                <div>
+                  <label class="field-label" for="mailTitle">Tiêu đề thư</label>
+                  <input type="text" class="input" id="mailTitle" value="Quà từ Quản trị viên" />
+                </div>
+                <div>
+                  <label class="field-label" for="mailContent">Nội dung</label>
+                  <input type="text" class="input" id="mailContent" value="Chúc bạn chơi game vui vẻ!" />
+                </div>
+              </div>
+              <div class="fields-grid">
+                <div>
+                  <label class="field-label" for="mailMoney">Xu (Money)</label>
+                  <input type="number" class="input input-num" id="mailMoney" value="0" min="0" />
+                </div>
+                <div>
+                  <label class="field-label" for="mailGold">Vàng (Gold)</label>
+                  <input type="number" class="input input-num" id="mailGold" value="0" min="0" />
+                </div>
+                <div>
+                  <label class="field-label" for="mailGift">Lễ kim (GiftToken)</label>
+                  <input type="number" class="input input-num" id="mailGift" value="0" min="0" />
+                </div>
+              </div>
+
+              <div>
+                <div class="toolbar" style="justify-content:space-between;">
+                  <span class="field-label" style="margin:0;">Vật phẩm đính kèm (<span id="mailItemCount">0</span>)</span>
+                  <button type="button" class="btn btn-sm" id="btnClearMailItems">Xóa hết đồ đính kèm</button>
+                </div>
+                <div class="attached-list" id="mailAttachedList">
+                  <div class="empty-state" style="padding:18px;">Bấm vào vật phẩm ở bảng bên phải để đính kèm vào thư.</div>
+                </div>
+              </div>
+
+              <button type="button" class="btn btn-primary" id="btnSendAdminMail" style="justify-content:center; padding:11px;">Gửi thư ngay lập tức</button>
+            </div>
+          </div>
+
+          <!-- Item Catalog Search -->
+          <div class="panel">
+            <div class="panel-head">
+              <div class="toolbar" style="flex:1;">
+                <input type="search" class="input" id="catalogSearchInput" placeholder="Tìm theo tên tiếng Việt (vd: Boomerang, Super, Cánh, Nhẫn, Đá...) hoặc ID..." style="max-width:340px;" />
+                <select class="select" id="catalogCategorySelect" style="width:185px;">
+                  <option value="0">Tất cả danh mục</option>
+                  <option value="7">7 — Vũ khí</option>
+                  <option value="27">27 — Vũ khí đặc biệt</option>
+                  <option value="17">17 — Vũ khí phụ (Khiên/Thiên sứ)</option>
+                  <option value="1">1 — Nón</option>
+                  <option value="5">5 — Áo</option>
+                  <option value="2">2 — Kính</option>
+                  <option value="3">3 — Tóc</option>
+                  <option value="4">4 — Mặt / Trang điểm</option>
+                  <option value="6">6 — Mắt</option>
+                  <option value="13">13 — Bộ trang phục (Suit)</option>
+                  <option value="15">15 — Cánh</option>
+                  <option value="8">8 — Vòng tay</option>
+                  <option value="9">9 — Nhẫn</option>
+                  <option value="14">14 — Dây chuyền</option>
+                  <option value="16">16 — Bong bóng chat</option>
+                  <option value="11">11 — Đạo cụ / Đá nâng cấp</option>
+                  <option value="18">18 — Hộp thẻ bài</option>
+                  <option value="26">26 — Thẻ bài</option>
+                  <option value="34">34 — Châu báu / Cổ ngữ</option>
+                  <option value="35">35 — Trứng / Vật phẩm Pet</option>
+                  <option value="50">50 — Vũ khí Pet</option>
+                  <option value="51">51 — Nón Pet</option>
+                  <option value="52">52 — Áo Pet</option>
+                </select>
+                <button type="button" class="btn btn-primary" id="btnSearchCatalog">Tìm đồ</button>
+              </div>
+              <span id="catalogTotalLabel" style="font-size:12.5px; color:var(--text-secondary);"></span>
+            </div>
+
+            <div class="item-grid" id="catalogGrid"></div>
+
+            <div class="toolbar" style="justify-content:space-between; margin-top:16px;">
+              <button type="button" class="btn btn-sm" id="btnPrevCatalog">Trang trước</button>
+              <span id="catalogPageLabel" style="font-size:12.5px; color:var(--text-secondary);">Trang 1</span>
+              <button type="button" class="btn btn-sm" id="btnNextCatalog">Trang sau</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================
+           VIEW 3: GAMEPLAY CONFIG
+           ================================================================ -->
+      <section class="view-pane" id="view-config">
+        <header class="page-header">
+          <div>
+            <h1>Cấu hình Gameplay máy chủ</h1>
+            <p>Bật hoặc tắt trực tiếp các quy tắc gameplay. Mọi thay đổi được lưu vào <code>Server_Config</code> và áp dụng nóng cho máy chủ đang chạy.</p>
+          </div>
+        </header>
+
+        <div class="panel" style="max-width:860px;">
+          <div class="option-list" id="gameOptionsList"></div>
+        </div>
+      </section>
+
+      <!-- ================================================================
+           VIEW 4: NOTICES & SERVER LIVE OPS
+           ================================================================ -->
+      <section class="view-pane" id="view-ops">
+        <header class="page-header">
+          <div>
+            <h1>Thông báo &amp; Vận hành trực tiếp</h1>
+            <p>Phát thông báo chạy chữ toàn server, reload nóng dữ liệu game không cần khởi động lại và quản lý bảng thông báo đăng nhập.</p>
+          </div>
+        </header>
+
+        <div class="form-grid-2">
+          <div class="panel">
+            <h3 class="panel-title">Phát thông báo trực tiếp trong game</h3>
+            <p class="panel-desc" style="margin-bottom:12px;">Tin nhắn sẽ hiện ngay lập tức trên màn hình của tất cả người chơi đang Online.</p>
+            <div class="toolbar">
+              <input type="text" class="input" id="broadcastInput" placeholder="Nhập nội dung thông báo toàn máy chủ..." style="flex:1;" />
+              <button type="button" class="btn btn-primary" id="btnSendBroadcast">Phát ngay</button>
+            </div>
+          </div>
+
+          <div class="panel">
+            <h3 class="panel-title">Reload nóng dữ liệu máy chủ</h3>
+            <p class="panel-desc" style="margin-bottom:12px;">Áp dụng thay đổi trong Database lên máy chủ đang chạy mà không cần tắt game.</p>
+            <div class="toolbar" id="reloadButtonsBar">
+              <button type="button" class="btn btn-sm" data-reload="item">Vật phẩm (Item)</button>
+              <button type="button" class="btn btn-sm" data-reload="shop">Cửa hàng (Shop)</button>
+              <button type="button" class="btn btn-sm" data-reload="quest">Nhiệm vụ (Quest)</button>
+              <button type="button" class="btn btn-sm" data-reload="fusion">Dung luyện</button>
+              <button type="button" class="btn btn-sm" data-reload="dailyaward">Điểm danh / Thưởng</button>
+              <button type="button" class="btn btn-sm" data-reload="totem">Vật tổ</button>
+              <button type="button" class="btn btn-sm" data-reload="consortia">Bang hội</button>
+              <button type="button" class="btn btn-sm" data-reload="rate">Tỉ lệ (Rate)</button>
+              <button type="button" class="btn btn-sm" data-reload="gameproperties">Server_Config</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h3 class="panel-title">Bảng Thông báo khi đăng nhập (Edictum)</h3>
+              <p class="panel-desc">Hiển thị hộp thoại sự kiện / thông báo cho người chơi từ ngày bắt đầu đến trước ngày kết thúc.</p>
+            </div>
+            <button type="button" class="btn btn-primary btn-sm" id="btnAddEdictum">+ Thêm thông báo mới</button>
+          </div>
+          <div id="edictumsContainer"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ================================================================
+       MODAL: EDIT CHARACTER ITEM
+       ================================================================ -->
+  <div class="modal-backdrop" id="itemEditModal">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div style="display:flex; align-items:center; gap:12px;">
+          <div class="item-thumb"><img id="modItemIcon" src="/Images/7road.png" alt="" /></div>
+          <div>
+            <h3 id="modItemName">Vật phẩm</h3>
+            <div id="modItemMeta" style="font-size:12px; color:var(--text-secondary);"></div>
+          </div>
+        </div>
+        <button type="button" class="btn btn-sm" id="btnCloseItemModal">Đóng</button>
+      </div>
+
+      <div class="fields-grid">
+        <div>
+          <label class="field-label" for="modItemStr">Cấp cường hóa (0 – 15)</label>
+          <input type="number" class="input input-num" id="modItemStr" min="0" max="15" />
+        </div>
+        <div>
+          <label class="field-label" for="modItemCount">Số lượng</label>
+          <input type="number" class="input input-num" id="modItemCount" min="1" />
+        </div>
+        <div>
+          <label class="field-label" for="modItemValid">Hạn dùng (ngày, 0 = Vĩnh viễn)</label>
+          <input type="number" class="input input-num" id="modItemValid" min="0" />
+        </div>
+        <div>
+          <label class="field-label" for="modItemAtt">Hợp thành Công</label>
+          <input type="number" class="input input-num" id="modItemAtt" min="0" />
+        </div>
+        <div>
+          <label class="field-label" for="modItemDef">Hợp thành Thủ</label>
+          <input type="number" class="input input-num" id="modItemDef" min="0" />
+        </div>
+        <div>
+          <label class="field-label" for="modItemAgi">Hợp thành Nhanh</label>
+          <input type="number" class="input input-num" id="modItemAgi" min="0" />
+        </div>
+        <div>
+          <label class="field-label" for="modItemLuk">Hợp thành May</label>
+          <input type="number" class="input input-num" id="modItemLuk" min="0" />
+        </div>
+      </div>
+
+      <div class="toolbar" style="margin-top:14px; gap:18px;">
+        <label class="check-inline"><input type="checkbox" id="modItemGold" /> Dát vàng (Gold Equip)</label>
+        <label class="check-inline"><input type="checkbox" id="modItemBind" /> Khóa (IsBinds)</label>
+        <button type="button" class="btn btn-sm" id="btnModFill50">Điền +15 &amp; HT 50</button>
+        <button type="button" class="btn btn-sm" id="btnModFill999">Điền +15 &amp; HT 999</button>
+      </div>
+
+      <div class="modal-foot">
+        <button type="button" class="btn btn-danger" id="btnDeleteCharItem">Xóa vật phẩm này</button>
+        <div class="toolbar">
+          <button type="button" class="btn btn-primary" id="btnSaveCharItem">Lưu vật phẩm</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-stack" id="toastStack"></div>
+  <script src="/Modern/admin.js"></script>
+</body>
+</html>

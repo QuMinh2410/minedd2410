@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections;
 using System.Data;
 using System.Linq;
@@ -55,7 +55,7 @@ namespace Tank.Request
                 NameValueCollection para = context.Request.Params;
                 string name = para["Name"] as string;
                 string pass = para["Pass"] as string;
-                string nickName = para["NickName"].Trim().Replace(",", ""); ;
+                string nickName = (para["NickName"] ?? string.Empty).Trim().Replace(",", "");
                 string armColor = para["Arm"] as string;
                 string hairColor = para["Hair"] as string;
                 string faceColor = para["Face"] as string;
@@ -81,42 +81,41 @@ namespace Tank.Request
                     {
                         if (!string.IsNullOrEmpty(name) && !string.IsNullOrEmpty(pass) && !string.IsNullOrEmpty(nickName))
                         {
-
-                            string[] styles = sex == 1 ? ConfigurationManager.AppSettings["BoyVisualizeItem"].Split(';') : ConfigurationManager.AppSettings["GrilVisualizeItem"].Split(';');
-                            //if (styles[0].Split(',').Contains(armID) && styles[1].Split(',').Contains(hairID) && styles[2].Split(',').Contains(faceID) && styles[3].Split(',').Contains(ClothID))
-                            //{
-                            armID = styles[0].Split(',')[0];
-                            hairID = styles[0].Split(',')[1];
-                            faceID = styles[0].Split(',')[2];
-                            ClothID = styles[0].Split(',')[3];
-                            HatID = styles[0].Split(',')[4];
-                            armColor = "";
-                            hairColor = "";
-                            faceColor = "";
-                            ClothColor = "";
-                            HatColor = "";
-                            using (PlayerBussiness db = new PlayerBussiness())
+                            if (!PlayerManager.Login(name, pass))
                             {
-                                string style = armID + "," + hairID + "," + faceID + "," + ClothID + "," + HatID;
-                                if (db.RegisterPlayer(name, pass, nickName, style,
-                                    style, armColor, hairColor, faceColor, ClothColor, HatColor, sex,
-                                    ref message, int.Parse(ConfigurationManager.AppSettings["ValidDate"])))
+                                log.WarnFormat("Rejected VisualizeRegister with invalid session token for user {0}", name);
+                                message = LanguageMgr.GetTranslation("BaseInterface.LoginAndUpdate.Try");
+                            }
+                            else
+                            {
+                                string[] styles = sex == 1 ? ConfigurationManager.AppSettings["BoyVisualizeItem"].Split(';') : ConfigurationManager.AppSettings["GrilVisualizeItem"].Split(';');
+                                armID = styles[0].Split(',')[0];
+                                hairID = styles[0].Split(',')[1];
+                                faceID = styles[0].Split(',')[2];
+                                ClothID = styles[0].Split(',')[3];
+                                HatID = styles[0].Split(',')[4];
+                                armColor = "";
+                                hairColor = "";
+                                faceColor = "";
+                                ClothColor = "";
+                                HatColor = "";
+                                using (PlayerBussiness db = new PlayerBussiness())
                                 {
-                                    value = true;
-                                    message = LanguageMgr.GetTranslation("Tank.Request.VisualizeRegister.Success");
-                                    // "Người Chơi Cũ" on the character creation screen.
-                                    if (para["OldPlayer"] == "true")
+                                    string style = armID + "," + hairID + "," + faceID + "," + ClothID + "," + HatID;
+                                    if (db.RegisterPlayer(name, pass, nickName, style,
+                                        style, armColor, hairColor, faceColor, ClothColor, HatColor, sex,
+                                        ref message, int.Parse(ConfigurationManager.AppSettings["ValidDate"])))
                                     {
-                                        db.SetOldPlayer(name);
+                                        value = true;
+                                        message = LanguageMgr.GetTranslation("Tank.Request.VisualizeRegister.Success");
+                                        // "Người Chơi Cũ" on the character creation screen.
+                                        if (para["OldPlayer"] == "true")
+                                        {
+                                            db.SetOldPlayer(name);
+                                        }
                                     }
                                 }
                             }
-                            //}
-                            //else
-                            //{
-                            //    message = LanguageMgr.GetTranslation("(styles[0].Split(',').Contains(armID)");
-                            //}
-
                         }
                         else
                         {

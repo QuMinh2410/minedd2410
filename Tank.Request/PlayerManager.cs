@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Data;
 using System.Configuration;
 using System.Collections.Generic;
@@ -11,7 +11,7 @@ namespace Tank.Request
 {
     public class PlayerManager
     {
-        private static Dictionary<string, PlayerData> m_players = new Dictionary<string, PlayerData>();
+        private static Dictionary<string, PlayerData> m_players = new Dictionary<string, PlayerData>(StringComparer.OrdinalIgnoreCase);
 
         private static readonly ILog log = LogManager.GetLogger(MethodBase.GetCurrentMethod().DeclaringType);
 
@@ -20,6 +20,11 @@ namespace Tank.Request
         private static Timer m_timer;
 
         private static int m_timeout = 30;   // 分钟
+
+        private static string NormalizeName(string name)
+        {
+            return (name ?? string.Empty).Trim();
+        }
 
         public static void Setup()
         {
@@ -53,91 +58,60 @@ namespace Tank.Request
 
         public static void Add(string name, string pass)
         {
+            name = NormalizeName(name);
+            if (string.IsNullOrEmpty(name) || string.IsNullOrEmpty(pass))
+            {
+                return;
+            }
             lock (sys_obj)
             {
-                if (m_players.ContainsKey(name))
+                if (m_players.TryGetValue(name, out PlayerData existing))
                 {
-                    m_players[name].Name = name;
-                    m_players[name].Pass = pass;
-                    m_players[name].Date = DateTime.Now;
-                    m_players[name].Count = 0;
+                    existing.Name = name;
+                    existing.Pass = pass;
+                    existing.Date = DateTime.Now;
+                    existing.Count = 0;
                 }
                 else
                 {
-                    PlayerData data = new PlayerData();
-
-                    data.Name = name;
-                    data.Pass = pass;
-                    data.Date = DateTime.Now;
-
+                    PlayerData data = new PlayerData
+                    {
+                        Name = name,
+                        Pass = pass,
+                        Date = DateTime.Now
+                    };
                     m_players.Add(name, data);
                 }
             }
         }
 
-        //public static bool Login(string name, string pass)
-        //{
-        //    lock (sys_obj)
-        //    {
-        //        if(m_players.ContainsKey(name))
-        //        {
-        //            log.Error(name + "|" + m_players[name].Pass);
-        //        }
-        //        else
-        //        {
-        //            log.Error("NOHAVE " + name);
-        //        }
-        //        if (m_players.ContainsKey(name) && m_players[name].Pass == pass)
-        //        {
-        //            PlayerData p = m_players[name];
-        //            if (p.Pass == pass && CheckTimeOut(p.Date) == false)
-        //            {
-        //                return true;
-        //            }
-        //            else
-        //            {
-        //                log.Error(name + "|timeout:" + m_players[name].Date);
-        //                return false;
-        //            }
-        //        }
-        //        else
-        //        {
-        //            return false;
-        //        }
-        //    }
-        //}
-
         public static bool Login(string name, string pass)
         {
+            name = NormalizeName(name);
+            if (string.IsNullOrEmpty(name) || string.IsNullOrEmpty(pass))
+            {
+                return false;
+            }
             lock (sys_obj)
             {
-                if (m_players.ContainsKey(name))
+                if (m_players.TryGetValue(name, out PlayerData p))
                 {
-                    PlayerData p = m_players[name];
-                    if (p.Pass == pass && !CheckTimeOut(p.Date))
-                    {
-                        return true;
-                    }
-                    else
-                    {
-                        return false;
-                    }
+                    return string.Equals(p.Pass, pass, StringComparison.OrdinalIgnoreCase) && !CheckTimeOut(p.Date);
                 }
-                else
-                {
-                    return false;
-                }
+                return false;
             }
         }
 
         public static bool Update(string name, string pass)
         {
+            name = NormalizeName(name);
             lock (sys_obj)
             {
-                if (m_players.ContainsKey(name))
+                if (m_players.TryGetValue(name, out PlayerData p))
                 {
-                    m_players[name].Pass = pass;
-                    m_players[name].Count++;
+                    p.Pass = pass;
+                    p.Date = DateTime.Now;
+                    p.Count++;
                     return true;
                 }
             }
@@ -146,6 +120,7 @@ namespace Tank.Request
 
         public static bool Remove(string name)
         {
+            name = NormalizeName(name);
             lock (sys_obj)
             {
                 return m_players.Remove(name);
@@ -154,10 +129,11 @@ namespace Tank.Request
 
         public static bool GetByUserIsFirst(string name)
         {
+            name = NormalizeName(name);
             lock (sys_obj)
             {
-                if (m_players.ContainsKey(name))
-                    return m_players[name].Count == 0;
+                if (m_players.TryGetValue(name, out PlayerData p))
+                    return p.Count == 0;
             }
             return false;
         }

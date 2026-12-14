@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Configuration;
 using System.Reflection;
 using System.Text;
@@ -56,32 +56,18 @@ namespace Tank.Request
                 string pwd = strList[1];
                 string newPwd = strList[2];
                 string nickname = strList[3];
-                //if (PlayerManager.Login(name, pwd))
-                //if (PlayerManager.Login(name, pwd/*.ToUpper()*/)/* || ValidDate == "1"*/)
-                if(true)
+                if (PlayerManager.Login(name, pwd))
                 {
-                    //if (true)
-                    //{
                     int isFirst = 0;
                     bool isActive = false;
                     bool firstValidate = PlayerManager.GetByUserIsFirst(name);
                     PlayerInfo player = inter.CreateLogin(name, newPwd, int.Parse(ConfigurationManager.AppSettings["ServerID"]), ref message, ref isFirst, IP, ref isError, firstValidate, ref isActive, site, nickname);
-                    //log.Error("login != null" + (player != null ? "true" : "false"));
-                    //log.Error("flag2" + (isError ? "true" : "false!"));
                     if (isActive)
                     {
                         StaticsMgr.RegCountAdd();
                     }
                     if (player != null && !isError)
                     {
-                        //if (player.State == 1)
-                        //{
-                        //    string msg = "Tài khoản đang online! Đăng nhập thất bại!";
-                        //    message = LanguageMgr.GetTranslation(msg);
-                        //    log.ErrorFormat("Hack detected =>player.ID: {0}, player.UserName: {1}, player.NickName: {2}. Msg: {3}", player.ID, player.UserName, player.NickName, msg);
-                        //}
-                        //else
-                        //{
                         if (isFirst == 0)
                         {
                             PlayerManager.Update(name, newPwd);
@@ -96,27 +82,22 @@ namespace Tank.Request
                         result.Add(xelement2);
                         value = true;
                         message = LanguageMgr.GetTranslation("Tank.Request.Login.Success");
-                        // }
                     }
                     else
                     {
-                        log.Error("PlayerManager.Remove(name)");
+                        log.WarnFormat("CreateLogin failed for user {0}, removing login session", name);
                         PlayerManager.Remove(name);
                     }
-                    //}
                 }
-
                 else
                 {
-                    log.Error("name:" + name + "-pwd:" + pwd);
+                    log.WarnFormat("Rejected invalid or expired login token for user {0} from {1}", name, IP);
                     message = LanguageMgr.GetTranslation("BaseInterface.LoginAndUpdate.Try");
                 }
             }
             catch (Exception ex)
             {
-                byte[] numArray = Convert.FromBase64String(p);
-                log.Error("User Login error: (--" + StaticFunction.RsaCryptor.KeySize + "--)" + ex.ToString());
-                log.Error("--dataarray: " + Marshal.ToHexDump("fuckingbitch " + numArray.Length, numArray));
+                log.Error("User Login error: (--" + StaticFunction.RsaCryptor.KeySize + "--) " + ex.Message, ex);
                 value = false;
                 message = LanguageMgr.GetTranslation("Tank.Request.Login.Fail2");
             }

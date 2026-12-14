@@ -46,14 +46,15 @@ services:
       DDTANK_PUBLIC_URL: "${DDTANK_PUBLIC_URL:?run ./init-env.sh first}"
       DDTANK_DB_PASSWORD: "${DDTANK_DB_PASSWORD}"
       DDTANK_ADMIN_PASSWORD: "${DDTANK_ADMIN_PASSWORD:-}"
-      DDTANK_RUFFLE_URL: "${DDTANK_RUFFLE_URL:-https://unpkg.com/@ruffle-rs/ruffle@0.8.0/ruffle.js}"
+      DDTANK_RUFFLE_URL: "${DDTANK_RUFFLE_URL:-}"
       DDTANK_RESOURCE_UPSTREAM: "${DDTANK_RESOURCE_UPSTREAM:-}"
       TZ: "${DDTANK_TZ:-Asia/Ho_Chi_Minh}"
     ports:
       - "16200:16200"
       - "${DDTANK_ADMIN_BIND:-127.0.0.1}:16201:16201"
     volumes:
-      # Game art fetched from DDTANK_RESOURCE_UPSTREAM; copy an existing resource-cache/ in here to skip that.
+      # Local resource pack (optional) + game art cached from DDTANK_RESOURCE_UPSTREAM.
+      - ./data/resource:/data/resource
       - ./data/resource-cache:/data/resource-cache
       - ./data/logs:/var/log/ddtank
     depends_on:

@@ -32,27 +32,16 @@ namespace Tank.Web.LegacyPages
             }
             try
             {
-                string name = username;
+                string name = username.Trim();
                 string password = Guid.NewGuid().ToString();
-                string time = BaseInterface.ConvertDateTimeInt(DateTime.Now).ToString();
-                string key = BaseInterface.GetLoginKey;
-                string v = BaseInterface.md5(name + password + time + key);
-                // The original page sent "name|password|srv|login|time|md5", an older format; the
-                // BaseInterface.UnEncryptLogin in this repo verifies "name|password|time|md5(name+password+time+key)".
-                string url = BaseInterface.LoginUrl + "?content=" + HttpUtility.UrlEncode(name + "|" + password + "|" + time + "|" + v);
-                string result = BaseInterface.RequestContent(url);
-                if (result == "0")
-                {
-                    context.Response.Write(FlashUrl + "?user=" + HttpUtility.UrlEncode(name) + "&key=" + HttpUtility.UrlEncode(password.ToUpper()));
-                }
-                else
-                {
-                    context.Response.Write(result);
-                }
+                Tank.Request.PlayerManager.Add(name, password);
+                context.Response.Write(FlashUrl + "?user=" + HttpUtility.UrlEncode(name) + "&key=" + HttpUtility.UrlEncode(password.ToUpper()));
             }
             catch (Exception ex)
             {
-                context.Response.Write(ex.ToString());
+                log4net.LogManager.GetLogger(typeof(LoginGamePage)).Error("LoginGame:", ex);
+                context.Response.StatusCode = 500;
+                context.Response.Write("Login error.");
             }
         }
     }

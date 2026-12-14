@@ -1,4 +1,4 @@
-﻿using Bussiness;
+using Bussiness;
 using Bussiness.Managers;
 using Game.Logic;
 using Game.Server.Managers;
@@ -340,7 +340,7 @@ namespace Game.Server.GameUtils
                         base.Player.CardBuff.Add(MaxLevel + 1000);
                     }
 
-                    m_player.Rank.AddBaseRankProperty(ref attack, ref defence, ref agility, ref lucky);
+                    m_player.Rank.AddBaseRankProperty(ref attack, ref defence, ref agility, ref lucky, ref hp, ref petMoeGuard);
 
                     if (m_player.Pet != null)
                     {

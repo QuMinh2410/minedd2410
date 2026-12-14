@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Data;
 using System.Configuration;
 using System.Linq;
@@ -30,12 +30,40 @@ namespace Tank.Request
             }
         }
 
+        public static bool IsAllowedIP(string ip, string allowedIps)
+        {
+            if (string.IsNullOrWhiteSpace(ip) || string.IsNullOrWhiteSpace(allowedIps))
+            {
+                return false;
+            }
+            string normalized = ip.Trim();
+            if (normalized.StartsWith("::ffff:", StringComparison.OrdinalIgnoreCase))
+            {
+                normalized = normalized.Substring(7);
+            }
+            bool isLoopback = normalized == "127.0.0.1" || normalized == "::1";
+            foreach (string raw in allowedIps.Split('|'))
+            {
+                string entry = raw.Trim();
+                if (entry.Length == 0)
+                {
+                    continue;
+                }
+                if (string.Equals(entry, normalized, StringComparison.OrdinalIgnoreCase))
+                {
+                    return true;
+                }
+                if (isLoopback && (entry == "127.0.0.1" || entry == "::1"))
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
+
         public static bool ValidAdminIP(string ip)
         {
-            string ips = GetAdminIP;
-            if (string.IsNullOrEmpty(ips) || ips.Split('|').Contains(ip))
-                return true;
-            return false;
+            return IsAllowedIP(ip, GetAdminIP);
         }
 
         #region SQLChar

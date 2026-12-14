@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections;
 using System.Data;
 using System.Linq;
@@ -40,10 +40,7 @@ namespace Tank.Request
 
         public static bool ValidSentRewardIP(string ip)
         {
-            string ips = GetSentRewardIP;
-            if (string.IsNullOrEmpty(ips) || ips.Split('|').Contains(ip))
-                return true;
-            return false;
+            return csFunction.IsAllowedIP(ip, GetSentRewardIP);
         }
 
    
@@ -62,12 +59,14 @@ namespace Tank.Request
                 if (ValidSentRewardIP(context.Request.UserHostAddress))
                 {
                     string content = HttpUtility.UrlDecode(context.Request["content"]);
-
-                    
                     string key = GetSentRewardKey;
-                  
+                    if (string.IsNullOrEmpty(key))
+                    {
+                        context.Response.Write(5);
+                        return;
+                    }
                     BaseInterface inter = BaseInterface.CreateInterface();
-                    string[] str_param = inter.UnEncryptSentReward(content, ref  result, key);
+                    string[] str_param = inter.UnEncryptSentReward(content, ref result, key);
 
                     if (str_param.Length == 8 && result != 5 && result != 6 && result != 7)  
                      {

@@ -27,6 +27,10 @@ WEB=16200; ADMIN=16201; GAME=16202; CENTER=16203; FIGHT=16204; CENTER_TCP=16205;
 CENTER_ADDRESS="net.tcp://127.0.0.1:$CENTER_TCP/"
 SITE=/srv/ddtank
 LOGS=/var/log/ddtank
+gen_key() { head -c 24 /dev/urandom | base64 | tr '+/' '-_'; }
+LOGIN_KEY="${DDTANK_LOGIN_KEY:-$(gen_key)}"
+CHARGE_KEY="${DDTANK_CHARGE_KEY:-$(gen_key)}"
+REWARD_KEY="${DDTANK_REWARD_KEY:-$(gen_key)}"
 
 xml() { printf '%s' "$1" | sed 's/&/\&amp;/g; s/"/\&quot;/g; s/</\&lt;/g'; }
 add() { printf '\t<add key="%s" value="%s" />\n' "$1" "$(xml "$2")"; }
@@ -48,6 +52,7 @@ settings() {
     Road.Service)
       add Port $GAME
       add LoginServerPort $CENTER
+      add FightServerPort $FIGHT
       add CenterServiceAddress "$CENTER_ADDRESS"
       ;;
     Tank.Web)
@@ -62,7 +67,12 @@ settings() {
       add Web.ResourceCacheRoot /data/resource-cache
       [ -n "${DDTANK_RUFFLE_URL:-}" ] && add Web.RuffleUrl "$DDTANK_RUFFLE_URL"
       [ -n "${DDTANK_RESOURCE_UPSTREAM:-}" ] && add Web.ResourceUpstream "$DDTANK_RESOURCE_UPSTREAM"
-      add LoginUrl "$PUBLIC/Request/CreateLogin.aspx"
+      add LoginUrl "http://127.0.0.1:$WEB/Request/CreateLogin.aspx"
+      add LoginKey "$LOGIN_KEY"
+      add LoginKey_a "$LOGIN_KEY"
+      add ChargeKey "$CHARGE_KEY"
+      add ChargeKey_a "$CHARGE_KEY"
+      add SentRewardKey "$REWARD_KEY"
       add LoginOnUrl "$PUBLIC/index.htm?open=self"
       add FlashUrl "$PUBLIC/playgame.aspx"
       add FlashConfig "$PUBLIC/flash/config.xml"

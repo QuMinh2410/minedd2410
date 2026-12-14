@@ -49,14 +49,21 @@ namespace Tank.Web
         /// <summary>Game server ports the WebSocket proxy may forward to.</summary>
         public int[] SocketPorts { get; private set; }
 
+        public const string DefaultRuffleCdnUrl = "https://unpkg.com/@ruffle-rs/ruffle@0.8.0/ruffle.js";
+
         public static WebSettings Load()
         {
+            string siteRoot = ResolvePath(Get("Web.SiteRoot", "../../../../Tank.Flash"));
+            string defaultRuffleUrl = File.Exists(Path.Combine(siteRoot, "ruffle", "ruffle.js"))
+                ? "/ruffle/ruffle.js"
+                : DefaultRuffleCdnUrl;
+
             Current = new WebSettings
             {
                 Urls = Get("Web.Urls", "http://127.0.0.1:8080"),
                 PublicBaseUrl = Get("Web.PublicBaseUrl", "http://127.0.0.1:8080").TrimEnd('/'),
                 RequestRoot = ResolvePath(Get("Web.RequestRoot", "../../../../Tank.Request")),
-                SiteRoot = ResolvePath(Get("Web.SiteRoot", "../../../../Tank.Flash")),
+                SiteRoot = siteRoot,
                 FlashRoot = ResolvePath(Get("Web.FlashRoot", "../../../../Source Flash/FlashSV1")),
                 ResourceRoot = ResolvePath(Get("Web.ResourceRoot", "../../../../resource")),
                 ResourceUpstream = Get("Web.ResourceUpstream", ""),
@@ -64,7 +71,7 @@ namespace Tank.Web
                     ? (cache.Trim().Length == 0 ? "" : ResolvePath(cache.Trim()))
                     : ResolvePath("../../../../resource-cache"),
                 Ruffle = !string.Equals(Get("Web.Ruffle", "true"), "false", StringComparison.OrdinalIgnoreCase),
-                RuffleUrl = Get("Web.RuffleUrl", "https://unpkg.com/@ruffle-rs/ruffle@0.7.1/ruffle.js"),
+                RuffleUrl = Get("Web.RuffleUrl", defaultRuffleUrl),
                 SocketHost = Get("Web.SocketHost", "127.0.0.1"),
                 SocketTarget = Get("Web.SocketTarget", "127.0.0.1"),
                 SocketPorts = Get("Web.SocketPorts", "9500").Split(',', StringSplitOptions.RemoveEmptyEntries).Select(p => int.Parse(p.Trim())).ToArray()

@@ -37,7 +37,6 @@
     <Compile Include="..\Tank.Flash\checkuser.ashx.cs" />
     <Compile Include="..\Tank.Flash\CreatShortCut.ashx.cs" />
     <Compile Include="..\Tank.Flash\LoadingManager.cs" />
-    <Compile Include="..\Tank.Request\AccountRegister.ashx.cs" />
     <Compile Include="..\Tank.Request\achievementlist.ashx.cs" />
     <Compile Include="..\Tank.Request\ActiveList.ashx.cs" />
     <Compile Include="..\Tank.Request\ActivePullDown.ashx.cs" />
@@ -68,7 +67,6 @@
     <Compile Include="..\Tank.Request\CelebList\CelebByWeekOfferList.ashx.cs" />
     <Compile Include="..\Tank.Request\CelebList\CreateAllCeleb.ashx.cs" />
     <Compile Include="..\Tank.Request\CelebList\UserRankDate.ashx.cs" />
-    <Compile Include="..\Tank.Request\ChargeTest.ashx.cs" />
     <Compile Include="..\Tank.Request\CheckRegistration.ashx.cs" />
     <Compile Include="..\Tank.Request\ConsortiaAllyList.ashx.cs" />
     <Compile Include="..\Tank.Request\ConsortiaApplyAllyList.ashx.cs" />
@@ -109,7 +107,6 @@
     <Compile Include="..\Tank.Request\IMListLoad.ashx.cs" />
     <Compile Include="..\Tank.Request\IMRecentContactsList.ashx.cs" />
     <Compile Include="..\Tank.Request\ItemStrengthenList.ashx.cs" />
-    <Compile Include="..\Tank.Request\KeyGenerator.ashx.cs" />
     <Compile Include="..\Tank.Request\LoadBoxTemp.ashx.cs" />
     <Compile Include="..\Tank.Request\LoadItemsCategory.ashx.cs" />
     <Compile Include="..\Tank.Request\LoadMapsItems.ashx.cs" />

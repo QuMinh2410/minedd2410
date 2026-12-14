@@ -9,6 +9,7 @@ using log4net;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.StaticFiles;
 using Microsoft.AspNetCore.SystemWebAdapters;
 using Microsoft.Extensions.DependencyInjection;
@@ -74,6 +75,12 @@ namespace Tank.Web
 
             WebApplication app = builder.Build();
 
+            // Trust X-Forwarded-For from a local reverse proxy (127.0.0.1 / ::1, e.g. nginx) so external visitors
+            // do not appear as 127.0.0.1 to AdminIP / LoginIP / SentRewardIP checks.
+            app.UseForwardedHeaders(new ForwardedHeadersOptions
+            {
+                ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto
+            });
             app.Use(LogRequests);
             app.UseWebSockets();
             app.UseSession();
@@ -85,6 +92,7 @@ namespace Tank.Web
             contentTypes.Mappings[".swf"] = "application/x-shockwave-flash";
             contentTypes.Mappings[".xml"] = "text/xml";
             contentTypes.Mappings[".map"] = "application/octet-stream";
+            contentTypes.Mappings[".wasm"] = "application/wasm";
             // The client (1.png, 2.png...) is rebuilt by deploy/patch-client.sh: make browsers revalidate it on every
             // load (a cheap 304 when unchanged), or they keep running an old build from their cache.
             ServeStatic(app, "/flash", settings.FlashRoot, contentTypes, revalidate: true);

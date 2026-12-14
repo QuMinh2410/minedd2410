@@ -419,5 +419,166 @@ namespace GameAdmin.Web
         {
             return "<script type=\"text/javascript\">tb_showMiniPanel();</script>";
         }
+
+        // =====================================================================
+        // Modern Admin Panel APIs (Dashboard, Characters, Items, Pets, Mail, Ops)
+        // =====================================================================
+
+        public static object GetDashboardSummary()
+            => CharacterAdminService.GetDashboardSummary();
+
+        public static object SearchPlayers(string Query, string Filter, int Page, int PageSize)
+            => CharacterAdminService.SearchPlayers(Query, Filter, Page, PageSize);
+
+        public static object GetPlayerDetail(int UserID)
+            => CharacterAdminService.GetPlayerDetail(UserID);
+
+        public static object SavePlayerStats(
+            int UserID, string NickName, bool Sex, int Grade, int GP, bool AutoSyncGP,
+            int Money, int MoneyLock, int Gold, int GiftToken, int Offer, int MyHonor,
+            int Score, int PetScore, int DamageScores, int HardCurrency, int AchievementPoint,
+            string Honor, int TotemStep, int EvolutionGrade, int NecklaceExp,
+            int TypeVIP, int VIPLevel, int VIPExp, string VIPExpireDay,
+            int AttTexpExp, int DefTexpExp, int SpdTexpExp, int LukTexpExp, int HpTexpExp, int TexpCount,
+            int WeaponMoeLevel, int HatMoeLevel, int ClothesMoeLevel,
+            int BonusAttack, int BonusDefence, int BonusAgility, int BonusLuck, int BonusHP, int BonusGuard)
+            => CharacterAdminService.SavePlayerStats(
+                UserID, NickName, Sex, Grade, GP, AutoSyncGP,
+                Money, MoneyLock, Gold, GiftToken, Offer, MyHonor,
+                Score, PetScore, DamageScores, HardCurrency, AchievementPoint,
+                Honor, TotemStep, EvolutionGrade, NecklaceExp,
+                TypeVIP, VIPLevel, VIPExp, VIPExpireDay,
+                AttTexpExp, DefTexpExp, SpdTexpExp, LukTexpExp, HpTexpExp, TexpCount,
+                WeaponMoeLevel, HatMoeLevel, ClothesMoeLevel,
+                BonusAttack, BonusDefence, BonusAgility, BonusLuck, BonusHP, BonusGuard);
+
+        public static object QuickPresetPlayer(int UserID, string Preset)
+            => CharacterAdminService.QuickPresetPlayer(UserID, Preset);
+
+        public static object SavePlayerItem(
+            int UserID, int ItemID, int Count, int StrengthenLevel,
+            int AttackCompose, int DefendCompose, int AgilityCompose, int LuckCompose,
+            bool IsBinds, int ValidDate, bool IsGold, int GoldValidDate)
+            => CharacterAdminService.SavePlayerItem(
+                UserID, ItemID, Count, StrengthenLevel,
+                AttackCompose, DefendCompose, AgilityCompose, LuckCompose,
+                IsBinds, ValidDate, IsGold, GoldValidDate);
+
+        public static object DeletePlayerItem(int UserID, int ItemID)
+            => CharacterAdminService.DeletePlayerItem(UserID, ItemID);
+
+        public static object MaxEquippedItems(int UserID, int StrengthenLevel, int ComposeValue, bool MakeGold, bool MakePermanent)
+            => CharacterAdminService.MaxEquippedItems(UserID, StrengthenLevel, ComposeValue, MakeGold, MakePermanent);
+
+        public static object SavePlayerPet(
+            int UserID, int PetID, string Name, int Level, int Hunger, int Star,
+            int Attack, int Defence, int Agility, int Luck, int Blood,
+            int AttackGrow, int DefenceGrow, int AgilityGrow, int LuckGrow, int BloodGrow)
+            => CharacterAdminService.SavePlayerPet(
+                UserID, PetID, Name, Level, Hunger, Star,
+                Attack, Defence, Agility, Luck, Blood,
+                AttackGrow, DefenceGrow, AgilityGrow, LuckGrow, BloodGrow);
+
+        public static object AccountAction(int UserID, string Action, string Value, int Days)
+            => CharacterAdminService.AccountAction(UserID, Action, Value, Days);
+
+        public static object SearchItemCatalog(string Query, int CategoryID, int Page, int PageSize)
+            => CharacterAdminService.SearchItemCatalog(Query, CategoryID, Page, PageSize);
+
+        public static object ServerBroadcast(string Message)
+            => CharacterAdminService.ServerBroadcast(Message);
+
+        public static object ReloadServerData(string ReloadType)
+            => CharacterAdminService.ReloadServerData(ReloadType);
+
+        /// <summary>
+        /// Modern unified mail sender: supports Xu + Vàng + Lễ kim AND multiple custom items (including >50 super compose
+        /// and isGold dát vàng) in one operation, delivered immediately to online players.
+        /// Format of ItemsParam: "TemplateID,Count,ValidDays,Strengthen,Attack,Defend,Agility,Luck,IsBind,IsGold|..."
+        /// </summary>
+        public static object SendAdminMail(string Receiver, string Title, string Content, int Money, int Gold, int GiftToken, string ItemsParam)
+        {
+            using PlayerBussiness business = new PlayerBussiness();
+            PlayerInfo player = FindPlayer(business, Receiver);
+            if (player == null)
+            {
+                return new { Sent = false, Message = "Không tìm thấy nhân vật / tài khoản: " + (Receiver ?? "") };
+            }
+
+            string cleanTitle = string.IsNullOrWhiteSpace(Title) ? "Quà từ Quản trị viên" : Title.Trim();
+            string cleanContent = string.IsNullOrWhiteSpace(Content) ? "Chúc bạn chơi game vui vẻ!" : Content.Trim();
+            int sentCount = 0;
+
+            List<ItemInfo> items = new List<ItemInfo>();
+            if (!string.IsNullOrWhiteSpace(ItemsParam))
+            {
+                foreach (string raw in ItemsParam.Split('|', StringSplitOptions.RemoveEmptyEntries))
+                {
+                    string[] f = raw.Split(',');
+                    if (f.Length < 9 || !int.TryParse(f[0], out int tplId))
+                    {
+                        continue;
+                    }
+                    ItemTemplateInfo tpl = ItemMgr.FindItemTemplate(tplId);
+                    if (tpl == null)
+                    {
+                        return new { Sent = false, Message = "Không tìm thấy TemplateID: " + tplId };
+                    }
+                    ItemInfo item = ItemInfo.CreateFromTemplate(tpl, 1, 105);
+                    item.Count = Math.Max(1, int.Parse(f[1]));
+                    item.ValidDate = Math.Max(0, int.Parse(f[2]));
+                    item.StrengthenLevel = Math.Clamp(int.Parse(f[3]), 0, 15);
+                    item.AttackCompose = Math.Max(0, int.Parse(f[4]));
+                    item.DefendCompose = Math.Max(0, int.Parse(f[5]));
+                    item.AgilityCompose = Math.Max(0, int.Parse(f[6]));
+                    item.LuckCompose = Math.Max(0, int.Parse(f[7]));
+                    item.IsBinds = Convert.ToBoolean(f[8]);
+                    if (f.Length >= 10 && Convert.ToBoolean(f[9]))
+                    {
+                        item.isGold = true;
+                        item.goldBeginTime = DateTime.Now;
+                        item.goldValidDate = 0;
+                    }
+                    items.Add(item);
+                }
+            }
+
+            if (Money > 0 || Gold > 0 || GiftToken > 0 || items.Count == 0)
+            {
+                MailInfo currencyMail = new MailInfo
+                {
+                    Title = cleanTitle,
+                    Content = cleanContent,
+                    ReceiverID = player.ID,
+                    Receiver = player.NickName,
+                    Sender = "Administrators",
+                    SenderID = 0,
+                    Money = Math.Max(0, Money),
+                    Gold = Math.Max(0, Gold),
+                    GiftToken = Math.Max(0, GiftToken),
+                };
+                if (business.SendMail(currencyMail))
+                {
+                    sentCount++;
+                }
+            }
+
+            if (items.Count > 0)
+            {
+                WorldEventMgr.SendItemsToMail(items, player.ID, player.NickName, cleanTitle, cleanContent);
+                sentCount++;
+            }
+
+            log.InfoFormat("SendAdminMail to {0} ({1}): Money={2}, Gold={3}, Gift={4}, Items={5}",
+                player.NickName, player.ID, Money, Gold, GiftToken, items.Count);
+
+            return new
+            {
+                Sent = sentCount > 0,
+                Message = sentCount > 0
+                    ? "Đã gửi thư thành công cho nhân vật '" + player.NickName + "' (ID " + player.ID + ")!"
+                    : "Gửi thư thất bại!",
+            };
+        }
     }
 }

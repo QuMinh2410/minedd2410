@@ -123,24 +123,56 @@ namespace Game.Server.GameUtils
             }
         }
 
+        public void ReloadFromDatabase()
+        {
+            lock (m_lock)
+            {
+                lock (m_rank)
+                {
+                    m_rank.Clear();
+                }
+                lock (m_removeRank)
+                {
+                    m_removeRank.Clear();
+                }
+            }
+            LoadFromDatabase();
+            SendUserRanks();
+        }
+
         public void AddBaseRankProperty(ref int attack, ref int defence, ref int agility, ref int lucky)
+        {
+            int hp = 0;
+            int guard = 0;
+            AddBaseRankProperty(ref attack, ref defence, ref agility, ref lucky, ref hp, ref guard);
+        }
+
+        public void AddBaseRankProperty(ref int attack, ref int defence, ref int agility, ref int lucky, ref int hp, ref int guard)
         {
             if (m_player.PlayerCharacter.ID > 0)
             {
-                foreach (var item in m_rank)
+                List<UserRankInfo> snapshot;
+                lock (m_rank)
                 {
-                    if (item.IsValidRank())
+                    snapshot = new List<UserRankInfo>(m_rank);
+                }
+                foreach (var item in snapshot)
+                {
+                    if (item != null && item.IsValidRank())
                     {
                         attack += item.Attack;
                         defence += item.Defence;
                         agility += item.Agility;
                         lucky += item.Luck;
-                        if (NewTitleMgr.FindNewTitle(item.NewTitleID) != null)
+                        hp += item.HP;
+                        guard += item.Guard;
+                        NewTitleInfo title = item.NewTitleID > 0 ? NewTitleMgr.FindNewTitle(item.NewTitleID) : null;
+                        if (title != null)
                         {
-                            attack += NewTitleMgr.FindNewTitle(item.NewTitleID).Att;
-                            defence += NewTitleMgr.FindNewTitle(item.NewTitleID).Def;
-                            agility += NewTitleMgr.FindNewTitle(item.NewTitleID).Agi;
-                            lucky += NewTitleMgr.FindNewTitle(item.NewTitleID).Luck;
+                            attack += title.Att;
+                            defence += title.Def;
+                            agility += title.Agi;
+                            lucky += title.Luck;
                         }
                     }
                 }
@@ -149,7 +181,18 @@ namespace Game.Server.GameUtils
 
         public void SendUserRanks()
         {
-            Player.Out.SendUserRanks(Player.PlayerCharacter.ID, m_rank);
+            List<UserRankInfo> visible = new List<UserRankInfo>();
+            lock (m_rank)
+            {
+                foreach (UserRankInfo r in m_rank)
+                {
+                    if (r != null && r.NewTitleID >= 0)
+                    {
+                        visible.Add(r);
+                    }
+                }
+            }
+            Player.Out.SendUserRanks(Player.PlayerCharacter.ID, visible);
         }
 
         public bool UpdateCurrentRank()

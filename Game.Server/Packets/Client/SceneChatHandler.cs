@@ -122,6 +122,16 @@ namespace Game.Server.Packets.Client
 			}
 			else
 			{
+				if (client.Player.PlayerCharacter.IsBanChat)
+				{
+					if (client.Player.PlayerCharacter.BanChatEndDate > DateTime.Now)
+					{
+						client.Out.SendMessage(eMessageType.ChatERROR, LanguageMgr.GetTranslation("ConsortiaChatHandler.IsBanChat"));
+						return 1;
+					}
+					client.Player.PlayerCharacter.IsBanChat = false;
+				}
+
 				GSPacketIn gSPacketIn = new GSPacketIn(19, client.Player.PlayerCharacter.ID);
 				gSPacketIn.WriteInt(client.Player.ZoneId);
 				gSPacketIn.WriteByte(b);
@@ -140,15 +150,9 @@ namespace Game.Server.Packets.Client
 						{
 							return 0;
 						}
-						if (client.Player.PlayerCharacter.IsBanChat)
-						{
-							client.Out.SendMessage(eMessageType.ChatERROR, LanguageMgr.GetTranslation("ConsortiaChatHandler.IsBanChat"));
-							return 1;
-						}
 						gSPacketIn.WriteInt(client.Player.PlayerCharacter.ConsortiaID);
 						GamePlayer[] allPlayers2 = WorldMgr.GetAllPlayers();
-						GamePlayer[] array2 = allPlayers2;
-						foreach (GamePlayer gamePlayer in array2)
+						foreach (GamePlayer gamePlayer in allPlayers2)
 						{
 							if (gamePlayer.PlayerCharacter.ConsortiaID == client.Player.PlayerCharacter.ConsortiaID && !gamePlayer.IsBlackFriend(client.Player.PlayerCharacter.ID))
 							{
@@ -166,15 +170,9 @@ namespace Game.Server.Packets.Client
 					{
 						return 0;
 					}
-					if (client.Player.PlayerCharacter.IsBanChat)
-					{
-						client.Out.SendMessage(eMessageType.ChatERROR, LanguageMgr.GetTranslation("ConsortiaChatHandler.IsBanChat"));
-						return 1;
-					}
 					gSPacketIn.WriteInt(client.Player.PlayerCharacter.ConsortiaID);
 					GamePlayer[] allPlayers4 = WorldMgr.GetAllPlayers();
-					GamePlayer[] array4 = allPlayers4;
-					foreach (GamePlayer gamePlayer3 in array4)
+					foreach (GamePlayer gamePlayer3 in allPlayers4)
 					{
 						if (gamePlayer3.PlayerCharacter.ConsortiaID == client.Player.PlayerCharacter.ConsortiaID && !gamePlayer3.IsBlackFriend(client.Player.PlayerCharacter.ID))
 						{
@@ -211,39 +209,41 @@ namespace Game.Server.Packets.Client
 						}
 						break;
 					}
-					if (text == "xoatrangbi")
+					if (text == "/xoatrangbi")
 					{
 						ItemInfo itemAt = client.Player.EquipBag.GetItemAt(78);
 						if (itemAt == null)
 						{
-							client.Out.SendMessage(eMessageType.BIGBUGLE_NOTICE, $"không ti\u0300m thâ\u0301y vâ\u0323t phâ\u0309m câ\u0300n xo\u0301a ta\u0323i ô cuô\u0301i BAG1 trang bi\u0323");
+							client.Out.SendMessage(eMessageType.BIGBUGLE_NOTICE, "Không tìm thấy vật phẩm cần xóa tại ô cuối túi Trang bị.");
 						}
 						else
 						{
-							client.Out.SendMessage(eMessageType.BIGBUGLE_NOTICE, $"Hủy vật phẩm thành công!");
 							client.Player.RemoveItem(itemAt);
+							client.Out.SendMessage(eMessageType.BIGBUGLE_NOTICE, "Hủy vật phẩm thành công!");
 						}
+						return 1;
 					}
-					if (text == "xoadaocu")
+					if (text == "/xoadaocu")
 					{
 						ItemInfo itemAt2 = client.Player.PropBag.GetItemAt(47);
 						if (itemAt2 == null)
 						{
-							client.Out.SendMessage(eMessageType.BIGBUGLE_NOTICE, $"không ti\u0300m thâ\u0301y vâ\u0323t phâ\u0309m câ\u0300n xo\u0301a ta\u0323i ô cuô\u0301i BAG1 đa\u0323o cu\u0323");
+							client.Out.SendMessage(eMessageType.BIGBUGLE_NOTICE, "Không tìm thấy vật phẩm cần xóa tại ô cuối túi Đạo cụ.");
 						}
 						else
 						{
-							client.Out.SendMessage(eMessageType.BIGBUGLE_NOTICE, $"Hủy vật phẩm thành công!");
 							client.Player.RemoveItem(itemAt2);
+							client.Out.SendMessage(eMessageType.BIGBUGLE_NOTICE, "Hủy vật phẩm thành công!");
 						}
-					}
-					else if ((text != "xoatrangbi" || text != "xoadaocu") && DateTime.Compare(client.Player.LastChatTime.AddSeconds(30.0), DateTime.Now) > 0)
-					{
-						client.Out.SendMessage(eMessageType.ChatERROR, LanguageMgr.GetTranslation("SceneChatHandler.Fast"));
 						return 1;
 					}
-					if (DateTime.Compare(client.Player.LastChatTime.AddSeconds(1.0), DateTime.Now) > 0 && b == 5)
+					double cooldownSeconds = b == 5 ? 1.0 : 3.0;
+					if (DateTime.Compare(client.Player.LastChatTime.AddSeconds(cooldownSeconds), DateTime.Now) > 0)
 					{
+						if (b != 5)
+						{
+							client.Out.SendMessage(eMessageType.ChatERROR, LanguageMgr.GetTranslation("SceneChatHandler.Fast"));
+						}
 						return 1;
 					}
 					if (flag)
@@ -252,8 +252,7 @@ namespace Game.Server.Packets.Client
 					}
 					client.Player.LastChatTime = DateTime.Now;
 					GamePlayer[] allPlayers3 = WorldMgr.GetAllPlayers();
-					GamePlayer[] array3 = allPlayers3;
-					foreach (GamePlayer gamePlayer2 in array3)
+					foreach (GamePlayer gamePlayer2 in allPlayers3)
 					{
 						if (gamePlayer2.CurrentRoom == null && gamePlayer2.CurrentMarryRoom == null && gamePlayer2.CurrentHotSpringRoom == null && !gamePlayer2.IsBlackFriend(client.Player.PlayerCharacter.ID))
 						{
