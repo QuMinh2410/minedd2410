@@ -1090,7 +1090,7 @@ namespace GameAdmin.Web
             int size = Math.Clamp(PageSize <= 0 ? 24 : PageSize, 6, 96);
             int offset = (page - 1) * size;
 
-            StringBuilder where = new StringBuilder("WHERE `IsExist` = 1 AND `TemplateID` NOT IN (-100, -200, -300, 10200)");
+            StringBuilder where = new StringBuilder("WHERE `TemplateID` > 0 AND `TemplateID` <> 10200");
             if (CategoryID > 0)
             {
                 where.Append(" AND `CategoryID` = @cat");
